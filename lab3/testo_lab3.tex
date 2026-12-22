@@ -1,0 +1,122 @@
+% Corpo del Laboratorio 3.
+
+In questo laboratorio usiamo il VAR(3) confermato nel Lab.~2 per studiare come le tre variabili reagiscono nel tempo a uno shock (funzioni di risposta all'impulso, IRF) e quanto ciascuno shock contribuisce alla varianza dell'errore di previsione (FEVD). La specificazione \`e invariata: variazioni $\Delta X_t = 100\,\Delta\log Z_t$, costante e dummy D2020Q2 e D2020Q3. La stima \`e effettuata sull'insieme di training (1947Q1--2022Q3). Il campione effettivo parte dal 1948Q1 ($T=299$): il primo trimestre si perde nel calcolo delle differenze e i tre successivi servono come valori iniziali dei ritardi del VAR(3). Le risposte riguardano i \emph{tassi di crescita trimestrali}, espressi in punti percentuali, di compenso nominale, CPI e produttivit\`a. La somma delle risposte da $0$ a $h$ fornisce invece l'effetto cumulato sul log-livello, cio\`e la variazione percentuale del livello dopo $h$ trimestri.
+
+\section*{1. Il modello e l'ordinamento delle variabili}
+
+\begin{minipage}[t]{0.57\textwidth}
+\vspace{0pt}
+Le innovazioni del VAR sono contemporaneamente correlate (Tab.~1), in particolare quelle di compenso e produttivit\`a. Il calcolo di IRF ortogonalizzate e FEVD richiede invece shock fra loro incorrelati. Li otteniamo con la scomposizione di Cholesky della matrice di covarianza dei residui, $\hat\Sigma = PP'$, che presuppone di fissare un ordinamento delle variabili.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.40\textwidth}
+\vspace{0pt}
+\centering\small
+\input{\labdir tabelle/tab1_correlazioni.tex}
+\captionof{table}{Correlazioni e deviazioni standard dei residui del VAR(3).}
+\end{minipage}
+
+\medskip
+L'ordinamento impone restrizioni sugli effetti contemporanei, cio\`e su quale variabile pu\`o reagire a quale nel trimestre dello shock, e attraverso la dinamica del VAR influenza IRF e FEVD a tutti gli orizzonti. Non \`e possibile stabilirlo con test statistici: i test di Granger riguardano il contributo predittivo dei valori passati, mentre il test di causalit\`a istantanea rifiuta l'ipotesi nulla di incorrelazione fra le innovazioni, ma non indica la direzione del legame. La scelta si basa quindi su considerazioni economiche e resta un'ipotesi di lavoro, da valutare confrontando i risultati con un secondo ordinamento.
+
+\textbf{Ordine A: prod, comp, cpi.} Nel trimestre dello shock ($h=0$) quello di \textit{prod} pu\`o influenzare tutte e tre le variabili, quello di \textit{comp} soltanto \textit{comp} e \textit{cpi}, quello di \textit{cpi} soltanto \textit{cpi}.
+\begin{itemize}
+\item \textit{prod} per prima: la produttivit\`a oraria dipende da tecnologia e capitale, che evolvono lentamente, ma anche dalla composizione delle ore lavorate fra lavoratori e settori, che pu\`o variare rapidamente nelle fasi di rallentamento o di accelerazione dell'economia. L'ipotesi che \textit{prod} non reagisca a compensi e prezzi entro il trimestre \`e quindi un'approssimazione.
+\item \textit{comp} per seconda: il compenso \`e fissato in larga parte da contratti negoziati in anticipo e non reagisce immediatamente ai prezzi; pu\`o per\`o variare insieme alla produttivit\`a, perch\'e entrambe le serie sono rapporti con le ore lavorate $H_t$ al denominatore.
+\item \textit{cpi} per ultima: i prezzi si aggiustano di norma pi\`u rapidamente e possono incorporare gi\`a nello stesso trimestre le variazioni del costo del lavoro.
+\end{itemize}
+\textbf{Ordine B (inverso): cpi, comp, prod.} In questo ordinamento i prezzi vengono per primi: uno shock al CPI pu\`o influenzare compenso e produttivit\`a gi\`a nello stesso trimestre, come accadrebbe per esempio se i compensi fossero indicizzati all'inflazione. Il compenso viene secondo: il suo shock pu\`o influenzare la produttivit\`a a $h=0$, ma non pi\`u il CPI. La produttivit\`a viene per ultima: prodotto e ore lavorate possono adeguarsi entro il trimestre alle variazioni di prezzi e compensi, e la produttivit\`a, che ne \`e il rapporto, ne risente immediatamente; il suo shock, invece, a $h=0$ influenza soltanto la produttivit\`a stessa.
+
+Per ottenere l'ordine B abbiamo stimato nuovamente il VAR con le colonne dei dati riordinate, sullo stesso insieme di training, con lo stesso numero di ritardi e gli stessi termini deterministici. Le stime in forma ridotta sono quindi identiche e compaiono solo in ordine diverso; ci\`o che cambia \`e la scomposizione di Cholesky, cio\`e il modo in cui le innovazioni vengono attribuite ai singoli shock.
+
+\section*{2--3. IRF ortogonalizzate e tre risposte commentate}
+
+Per ciascun ordinamento calcoliamo tutte le nove risposte ortogonalizzate fino a 8 trimestri, con intervalli di confidenza bootstrap al 95\% basati su 500 repliche (nel seguito ``bande''). Quando la banda non contiene lo zero, la risposta a quell'orizzonte \`e significativamente diversa da zero al livello del 5\%. Ogni shock ha ampiezza pari a una deviazione standard dell'innovazione ortogonalizzata; le risposte si leggono in punti percentuali di crescita trimestrale. Per la prima variabile dell'ordinamento, la risposta all'impatto al proprio shock coincide con la deviazione standard dei residui della sua equazione (0.81 per \textit{prod} nell'ordine A, Tab.~1). Per le variabili successive \`e pi\`u piccola della rispettiva deviazione standard in Tab.~1 (0.69 per \textit{comp} e 0.50 per \textit{cpi}), perch\'e la scomposizione di Cholesky attribuisce parte della varianza dei loro residui agli shock delle variabili che le precedono: le ampiezze dipendono quindi dall'ordinamento scelto. La Fig.~1 e la Tab.~2 riportano le tre coppie commentate nei due ordinamenti.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure/fig1_irf_coppie.pdf}
+\caption{IRF ortogonalizzate del VAR(3): risposta del tasso di crescita trimestrale (punti percentuali) a uno shock di una deviazione standard, per gli orizzonti 0--8 trimestri. Riga 1: ordine A; riga 2: ordine B. Area colorata: intervallo di confidenza bootstrap al 95\% (500 repliche). Stessa scala per colonna.}
+\end{figure}
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{lrcc r}
+\toprule
+ & \multicolumn{2}{c}{Risposta (punti \%)} & Orizzonti $h$ con & Effetto sul livello \\
+\cmidrule(lr){2-3}
+ & all'impatto & massima & IC al 95\% $\not\ni 0$ & dopo 8 trim.\ (\%) \\
+\midrule
+\multicolumn{5}{l}{\textbf{Shock \textit{prod} $\to$ risposta \textit{comp}}} \\
+\hspace{1em}Ordine A: prod, comp, cpi & 0.18 & 0.18 ($h=0$) & 0 & 0.38 \\
+\hspace{1em}Ordine B: cpi, comp, prod & 0.00 & 0.09 ($h=1$) & 1 & 0.18 \\
+\multicolumn{5}{l}{\textbf{Shock \textit{comp} $\to$ risposta \textit{cpi}}} \\
+\hspace{1em}Ordine A: prod, comp, cpi & 0.08 & 0.15 ($h=1$) & 0--8 & 0.85 \\
+\hspace{1em}Ordine B: cpi, comp, prod & 0.00 & 0.11 ($h=2$) & 1--2, 4--8 & 0.62 \\
+\multicolumn{5}{l}{\textbf{Shock \textit{cpi} $\to$ risposta \textit{comp}}} \\
+\hspace{1em}Ordine A: prod, comp, cpi & 0.00 & 0.20 ($h=1$) & 1, 3--8 & 0.78 \\
+\hspace{1em}Ordine B: cpi, comp, prod & 0.09 & 0.19 ($h=1$) & 0--1, 3--8 & 0.92 \\
+\bottomrule
+\end{tabular}
+\caption{Sintesi delle tre risposte di Fig.~1. Risposta massima: in valore assoluto, con il trimestre in cui \`e raggiunta. Orizzonti $h$ con IC al 95\% $\not\ni 0$: trimestri in cui l'intervallo bootstrap al 95\% non contiene lo zero, cio\`e in cui la risposta \`e significativamente diversa da zero al 5\%. Effetto sul livello: somma delle risposte da 0 a 8, cio\`e la variazione percentuale del livello della variabile dopo 8 trimestri.}
+\end{table}
+
+Commentiamo le tre coppie nell'ordine A (riga 1 della Fig.~1).
+
+\textbf{\textit{prod} $\to$ \textit{comp}.} La risposta \`e positiva e concentrata all'impatto: 0.18 punti percentuali a $h=0$, che \`e anche il valore massimo. \`E significativa soltanto a $h=0$: gi\`a a $h=1$ scende a 0.07 e la banda contiene lo zero, e da $h=2$ \`e prossima a zero (non supera 0.04). Dopo 8 trimestri l'effetto sul livello del compenso \`e pari a 0.38\%.
+
+\textbf{\textit{comp} $\to$ \textit{cpi}.} La risposta \`e positiva gi\`a all'impatto (0.08) e raggiunge il massimo a $h=1$ (0.15); poi decresce lentamente: a $h=8$ vale ancora 0.06, circa il 40\% del massimo, per cui entro gli 8 trimestri considerati non diventa prossima a zero e la banda esclude lo zero a tutti gli orizzonti. La lentezza \`e coerente con l'autovalore massimo della matrice compagna stimato nel Lab.~2 (0.884). Dopo 8 trimestri l'effetto sul livello del CPI \`e pari a 0.85\%. La persistenza \`e coerente con quella dell'inflazione gi\`a osservata nel Lab.~2 e con il rifiuto dell'ipotesi di non causalit\`a di Granger \textit{comp} $\to$ \textit{cpi}.
+
+\textbf{\textit{cpi} $\to$ \textit{comp}.} All'impatto la risposta \`e nulla per costruzione, perch\'e nell'ordine A il CPI segue il compenso. Raggiunge il massimo a $h=1$ (0.20), si riduce quasi a zero a $h=2$ e torna poi positiva in modo persistente; \`e significativa a $h=1$ e da $h=3$ a $h=8$. A $h=8$ vale ancora 0.07: anche questa risposta non diventa prossima a zero entro 8 trimestri, e il valore quasi nullo a $h=2$ sembra un calo isolato, non l'esaurimento della risposta. Dopo 8 trimestri l'effetto sul livello del compenso \`e pari a 0.78\%.
+
+La domanda di ricerca riguarda il legame di lungo periodo fra compenso reale e produttivit\`a. Il compenso nel VAR \`e nominale: il compenso reale non \`e una variabile del modello, ma ne ricaviamo l'effetto come differenza fra gli effetti cumulati su compenso e CPI (\textit{comp} $-$ \textit{cpi}). Si tratta di stime puntuali: le bande bootstrap riguardano le singole risposte e non la loro differenza, per cui non disponiamo di un intervallo di confidenza per l'effetto sul compenso reale. Le IRF coprono soltanto i primi due anni, ma gi\`a su questo orizzonte le stime puntuali indicano che il compenso reale non segue la produttivit\`a uno a uno. Nell'ordine A, otto trimestri dopo uno shock di \textit{prod} la produttivit\`a \`e pi\`u alta dello 0.77\%, mentre il compenso reale cresce soltanto dello 0.28\%, poco pi\`u di un terzo. Lo shock di produttivit\`a sembra quindi trasmettersi al compenso nominale in misura limitata e per un periodo breve; nella Sez.~5 mostriamo per\`o che questo risultato dipende dall'ordinamento. Dopo uno shock dei prezzi, invece, il compenso nominale aumenta in modo persistente (0.78\%), ma meno del CPI (1.76\%), per cui la variazione del compenso reale \`e negativa ($-0.97\%$): nel breve periodo il compenso nominale sembra adeguarsi all'inflazione solo in parte. Non attribuiamo agli shock una natura economica (domanda, offerta, tecnologia): sono innovazioni ortogonalizzate secondo l'ordinamento scelto. Lo shock di \textit{prod}, per esempio, non corrisponde necessariamente a un progresso tecnologico: poich\'e le ore lavorate sono al denominatore sia della produttivit\`a sia del compenso orario, una variazione delle ore influenza entrambe le serie nello stesso trimestre e, nell'ordine A, viene attribuita allo shock di \textit{prod}.
+
+\section*{4. FEVD a 1 e 8 trimestri}
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Ordine A (prod, comp, cpi)} & \multicolumn{3}{c}{Ordine B (cpi, comp, prod)} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Variabile & $h$ & shock prod & shock comp & shock cpi & shock prod & shock comp & shock cpi \\
+\midrule
+prod & 1 & 100.0 & 0.0 & 0.0 & 91.4 & 7.1 & 1.5 \\
+     & 8 & 93.7 & 1.1 & 5.2 & 86.0 & 7.6 & 6.4 \\
+\addlinespace
+comp & 1 & 6.2 & 93.8 & 0.0 & 0.0 & 98.5 & 1.5 \\
+     & 8 & 6.0 & 80.3 & 13.7 & 1.7 & 82.6 & 15.8 \\
+\addlinespace
+cpi  & 1 & 1.5 & 2.6 & 95.9 & 0.0 & 0.0 & 100.0 \\
+     & 8 & 1.5 & 14.9 & 83.6 & 0.8 & 8.8 & 90.4 \\
+\bottomrule
+\end{tabular}
+\caption{FEVD (\%) del VAR(3): quota della varianza dell'errore di previsione a $h$ trimestri di ciascuna variabile attribuita a ciascuno shock. In entrambi gli ordinamenti le colonne sono disposte come prod, comp, cpi; ogni riga di ciascun ordinamento somma a 100.}
+\end{table}
+
+La Fig.~2 mostra l'andamento delle quote, riassunte nella Tab.~3 ai due orizzonti di confronto. In entrambi gli ordinamenti, a un trimestre la quota maggiore della varianza dell'errore di previsione di ciascuna variabile \`e attribuita al suo stesso shock; a otto trimestri questa quota si riduce, ma resta la pi\`u elevata. Aumenta soprattutto il contributo dello shock del compenso alla varianza del CPI e dello shock del CPI alla varianza del compenso. Nell'ordine A, per esempio, la quota dello shock del compenso nella varianza del CPI passa dal 2.6\% a un trimestre al 14.9\% a otto trimestri, e quella dello shock del CPI nella varianza del compenso dallo 0.0\% al 13.7\%. La varianza della produttivit\`a resta invece attribuita in larga misura al suo stesso shock, sebbene il contributo dello shock del CPI cresca con l'orizzonte, in linea con la causalit\`a di Granger \textit{cpi} $\to$ \textit{prod} rilevata nel Lab.~2.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure/fig2_fevd.pdf}
+\caption{FEVD del VAR(3) per gli orizzonti da 1 a 8 trimestri: quota (\%) della varianza dell'errore di previsione di ciascuna variabile attribuita a ciascuno shock. Riga 1: ordine A; riga 2: ordine B. Ogni shock ha lo stesso colore nei due ordinamenti.}
+\end{figure}
+
+\section*{5. Confronto con l'ordine inverso}
+
+\textbf{IRF (Fig.~1, riga 2, e Tab.~2).} Le risposte restano prevalentemente positive; nell'ordine B la risposta \textit{prod} $\to$ \textit{comp} assume un valore negativo a $h=2$, che per\`o non \`e significativamente diverso da zero. In tutte e tre le coppie la persistenza della risposta \`e simile nei due ordinamenti; cambiano invece la risposta a $h=0$, l'ampiezza e il trimestre del massimo.
+\begin{itemize}
+\item \textbf{\textit{prod} $\to$ \textit{comp}} \`e la risposta pi\`u sensibile all'ordinamento. Nell'ordine B la produttivit\`a \`e ultima e la risposta all'impatto \`e nulla per costruzione; il massimo scende da 0.18 (a $h=0$) a 0.09 (a $h=1$), e in entrambi gli ordinamenti la risposta \`e significativa in un solo trimestre. L'effetto cumulato sul compenso si dimezza (0.18\% contro 0.38\%) e quello sul compenso reale quasi si annulla (da 0.28\% a 0.01\%). Circa met\`a della risposta cumulata nell'ordine A sembra riflettere la correlazione contemporanea fra i residui (Tab.~1), che quell'ordinamento attribuisce per costruzione allo shock di \textit{prod}.
+\item \textbf{\textit{comp} $\to$ \textit{cpi}} perde l'effetto all'impatto e il massimo si sposta a $h=2$ (0.11 invece di 0.15).La dinamica successiva resta persistente e significativa da $h=1$ a $h=8$, tranne a $h=3$, ma l'effetto cumulato si riduce (da 0.85\% a 0.62\%).
+\item \textbf{\textit{cpi} $\to$ \textit{comp}} presenta una risposta all'impatto non nulla (0.09); dal primo trimestre in poi il profilo \`e quasi identico a quello dell'ordine A ed \`e significativo agli stessi orizzonti ($h=1$ e da $h=3$ a $h=8$), oltre che all'impatto. L'effetto cumulato sul compenso aumenta (da 0.78\% a 0.92\%), mentre la riduzione del compenso reale resta simile ($-0.97\%$ e $-0.92\%$).
+\end{itemize}
+\textbf{FEVD (Fig.~2 e Tab.~3).} In entrambi gli ordinamenti la quota maggiore resta attribuita allo shock della variabile stessa. Le differenze a un trimestre seguono la posizione delle variabili: nell'ordine B lo shock del compenso spiega gi\`a a un trimestre il 7.1\% della varianza dell'errore di previsione della produttivit\`a, mentre lo shock della produttivit\`a non contribuisce a quella del compenso (0.0\%). A otto trimestri il contributo dello shock del CPI alla varianza del compenso \`e simile nei due ordinamenti (13.7\% e 15.8\%), mentre quello dello shock del compenso alla varianza del CPI \`e pi\`u contenuto nell'ordine B (8.8\% contro 14.9\%).
+
+\section*{6. Conclusioni e limiti}
+
+Rispetto alla domanda di ricerca, le stime puntuali indicano che nei primi due anni il compenso reale non sembra seguire la produttivit\`a uno a uno. Il compenso nominale risponde ai prezzi in modo persistente ma meno che proporzionale. Secondo le stime puntuali, dopo uno shock del CPI il compenso reale si riduce di circa l'1\% in entrambi gli ordinamenti. La quota dell'aumento di produttivit\`a che si trasmette al compenso reale dipende invece dall'ordinamento: circa un terzo nell'ordine A, quasi nulla nell'ordine B. Il legame di lungo periodo fra i livelli sar\`a valutato con i test ADF e di Johansen.
+
+Cambiando ordinamento restano simili: il segno prevalente delle tre risposte; la risposta persistente del compenso all'inflazione (significativa da $h=3$ a $h=8$) e la conseguente riduzione del compenso reale; la risposta positiva e persistente dell'inflazione al compenso; il fatto che la varianza dell'errore di previsione di ogni variabile sia attribuita soprattutto al suo stesso shock. Cambiano invece in misura rilevante le risposte all'impatto e tutto ci\`o che dipende dalla correlazione contemporanea fra compenso e produttivit\`a: in particolare la quota della produttivit\`a che si trasmette al compenso reale e, in parte, il contributo del compenso alla varianza del CPI. Questi risultati dipendono dalle ipotesi sugli effetti contemporanei e non vanno interpretati come conclusioni indipendenti dall'ordinamento. Il confronto non consente di stabilire quale dei due ordinamenti sia corretto e non costituisce un test statistico delle differenze fra le curve.
+
+\textbf{Limiti.} (i) Gli shock sono identificati soltanto dall'ordinamento scelto, non da una teoria economica: non sono shock ``di domanda'' o ``tecnologici''. (ii) Il VAR \`e stimato in differenze: le risposte riguardano i tassi di crescita su un orizzonte di 8 trimestri e non forniscono informazioni su un eventuale legame di lungo periodo fra compenso reale e produttivit\`a. (iii) Il sistema include soltanto tre variabili: gli effetti di variabili omesse (prezzo del petrolio, politica monetaria, disoccupazione) confluiscono nelle innovazioni e possono distorcere le risposte. (iv) Gli intervalli bootstrap sono puntuali, cio\`e valgono orizzonte per orizzonte e non per l'intera curva, e ricampionano i residui come se fossero indipendenti e omoschedastici; nel Lab.~2 abbiamo invece rilevato effetti ARCH e code spesse, per cui il livello di copertura effettivo pu\`o differire dal 95\%.
+
+\textbf{Riproducibilit\`a.} Lo script \texttt{lab3/lab3\_irf\_fevd.R} parte dagli oggetti salvati dai Lab.~1--2 in \texttt{oggetti/}, calcola tutte le nove IRF e la FEVD per ciascun ordinamento e genera figure, tabelle e i numeri del testo (\texttt{lab3/tabelle/numeri.tex}). I grafici di tutte le IRF nei due ordinamenti, non riportati nel report, sono prodotti dallo stesso script.

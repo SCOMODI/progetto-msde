@@ -1,0 +1,105 @@
+% Body of Lab 2 (English translation).
+
+In this lab we check whether the VAR chosen in Lab.~1 describes well the dynamics of the three series and we ask whether the past of one variable helps to forecast the others. The starting model is the VAR(3) on the changes $\Delta X_t = 100\,\Delta\log Z_t$, with a constant and the impulse dummies D2020Q2 and D2020Q3, estimated on the training set (1948Q1--2022Q3, $T=299$). The test set is not used: all the choices of this lab rely only on the diagnostics carried out on the training set.\footnote{Estimation starts in 1948Q1 and not in 1947Q1: one quarter is lost with the differences and three for the lags of the VAR(3), as in Lab.~1.}
+
+\section*{1. Temporal dependence of the residuals}
+
+Fig.~1 shows the ACFs of the residuals of each equation (the three plots along the diagonal) and the CCFs between residuals of different equations (off the diagonal). At lags 1 to 12 only 6 correlations out of 108 fall outside the bands $\pm 1.96/\sqrt{T}=\pm 0.113$, that is about the 5\% one would expect by pure chance with white-noise residuals. Moreover none exceeds 0.14 in absolute value. The exceedances are scattered and without a recognizable pattern: lags 7, 10 for compensation, 3, 8 for the CPI, lag 4 between compensation and productivity and 5 between CPI and productivity. Taken one by one, therefore, the exceedances are compatible with sampling variability; the formal tests, which accumulate many lags, give however a less clear picture (see below). The contemporaneous correlations (lag 0, in grey) are instead clearly visible, above all between compensation and productivity (0.25), but they are allowed by the model: they end up in the matrix $\Sigma$ and not in the lag coefficients.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure_en/fig1_acf_residui.pdf}
+\caption{Residuals of the VAR(3), training set. Rows 1--3: ACF (diagonal, lags 1--12) and CCF between equations (corr$(e_{i,t+k},e_{j,t})$, lags 0--12; negative lags are in the symmetric panel). In red the correlations outside the bands $\pm1.96/\sqrt{T}$; in grey the contemporaneous correlation. Row 4: ACF of the squared residuals.}
+\end{figure}
+
+The formal tests are summarized in Table~1. The Ljung--Box test on the single equations ($H_0$: no autocorrelation of the residuals up to lag $h$; $h-p$ d.f., an approximate correction for the residuals of a VAR) rejects for compensation and CPI (p-value 0.006 and 0.016 at $h=12$), not for productivity (0.407). The system tests give a only slightly more reassuring picture. The adjusted portmanteau ($H_0$: $R_1=\dots=R_h=0$, that is all the residual correlation matrices at lags 1 to $h$ are zero; $K^2(h-p)$ d.f.) does not reject at 5\%: the p-value is 0.068 at 12 lags and 0.064 at 24, and at 10\% both tests would reject. The Edgerton--Shukur LM test (Rao's $F$ version) instead assumes that the residuals follow a VAR themselves and tests $H_0$: $D_1=\dots=D_h=0$, with $D_i$ the generic coefficient matrix of that VAR. At 4 lags it does not reject by a wide margin (0.275), at 8 lags it rejects (0.010). Overall the fit is acceptable but not fully satisfactory: a weak dependence remains, scattered across different lags and concentrated in the compensation and CPI equations. For the VAR(1), on the contrary, all the autocorrelation tests clearly reject (p-values no larger than 0.003), and this confirms that a single lag is not enough.
+
+\begin{table}[!htb]
+\centering\small
+\input{\tabdir tabelle/tab1_diagnostica.tex}
+\caption{Residual diagnostics. Panel A: VAR(1) and VAR(3) of Lab.~1 (same sample) and VAR(4) estimated on the whole training set. For ARCH-LM, $H_0$ is conditional homoskedasticity (no ARCH effects), $\chi^2$ with $4\cdot 6^2=144$ d.f. Panel B: univariate tests on the VAR(3); Ljung--Box; skewness and kurtosis of the standardized residuals.}
+\end{table}
+
+\section*{2. Stability, normality, ARCH and choice of the model}
+
+\textbf{Stability.} The companion matrix of the VAR(3) has 9 eigenvalues, all with modulus smaller than one. The largest is real and equals 0.884; the others do not exceed 0.482. The process is therefore stationary, but with a rather persistent component, consistent with the slow decay of inflation seen in Lab.~1.
+
+\textbf{Normality.} The multivariate Jarque--Bera test rejects clearly, with almost all the contribution coming from kurtosis. The main culprit is the CPI, probably because of the price shocks of 1948--51 and 2008Q4 that in Lab.~1 we had decided to leave in the model. Compensation too has fatter tails than the normal, while for productivity normality is not rejected. The QQ-plot (Fig.~2, row 2) shows that the deviation from the normal is concentrated in a few quarters: in the central part the CPI quantiles are aligned with the diagonal, while the left tail clearly detaches from it. For compensation the tails move away to a lesser extent, while productivity stays almost on the line. The hypothesis of normal residuals therefore appears on the whole credible, at least as a working hypothesis, net of a few anomalous observations.
+
+\textbf{ARCH.} The multivariate ARCH-LM test at 4 lags rejects the null hypothesis of conditional homoskedasticity. We chose 4 lags because they correspond to one year of quarterly data. On the single equations the effect is strong for compensation, borderline for the CPI and absent at 4 lags for productivity. The last row of Fig.~1 shows it with the ACF of the squared residuals, while the first row of Fig.~2 shows where it comes from: the variance of the residuals changes over time, but differently for each series. For the CPI it is concentrated in a few episodes (1948--51, the '70s, 2008--09), for compensation it increases from the 2000s, while for productivity it decreases steadily after 1984. More than to an ARCH mechanism in the strict sense, the rejection seems due to different regimes and volatility episodes, consistently with what was observed in Lab.~1.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure_en/fig2_residui_qq.pdf}
+\caption{Standardized residuals of the VAR(3). Row 1: residuals over time, with bands $\pm2$ (dashed) and $\pm3$ (dotted); vertical lines at 1984 and 2008Q4; quarters with $|z_t|>3.5$ are labelled. Row 2: QQ-plot against the standard normal.}
+\end{figure}
+
+\textbf{Consequences.} Neither non-normality nor ARCH make the OLS estimates of the coefficients biased, which remain consistent. With $T=299$ the asymptotic tests remain usable, but with two cautions. The first: the OLS standard errors and the $F$ tests, Granger's included, assume homoskedastic and uncorrelated residuals, and here neither assumption holds entirely. Although methods for robust covariance estimation exist, checking whether the conclusions would differ is beyond the scope of this lab. The second: prediction intervals based on the normal will underestimate the tails. The LM autocorrelation tests also tend to reject too often in the presence of heteroskedasticity, and this may partly explain the rejection at 8 lags.
+
+\textbf{Choice of the model.} The residual dependence that emerged in Sec.~1 (LM at 8 lags and Ljung--Box for compensation and CPI) could indicate that three lags are not enough to capture the dynamics. The natural solution would be to expand the model, and for this reason we also estimated a VAR(4) (Table~1). However the additional lag, which costs three parameters per equation, still does not solve the problem: the VAR(4) improves the portmanteau but the LM at 8 lags still rejects. We then estimated the VAR($q$) from 1 to 8 lags on a common sample starting in 1949Q2 ($T=294$). On this sample the VAR(3) passes the system tests (portmanteau 0.171, LM at 8 lags 0.113), while the LM at 8 lags rejects for the VAR orders $q=1,2,5,7,8$. At the system level, therefore, the residual dependence does not decrease systematically as $q$ increases and depends a lot on the first postwar years. The compensation equation is an exception: its Ljung--Box rejects on this sample too (0.007) and stops doing so only for $q=7,8$, orders that would require at least 24 parameters per equation, against 12, without passing the LM at 8 lags. Overall the residual dependence does not seem due to a missing dynamics that a model with more lags could capture, but to a few anomalous quarters and to non-constant variance. \textbf{We therefore confirm the VAR(3)}, with 12 parameters per equation.
+
+\section*{3. Granger in the three-variable system}
+
+For each variable we test whether its three lags jointly contribute to the equations of the other two. For compensation, for instance, $H_0$ is that the 6 coefficients of $\Delta comp_{t-1},\Delta comp_{t-2},\Delta comp_{t-3}$ in the \textit{cpi} and \textit{prod} equations are all zero. We use \texttt{causality()} from \texttt{vars}, which returns an $F(6,861)$ statistic (Table~2).
+
+The CPI and compensation have predictive content for at least one of the other two variables, while productivity does not. All three instantaneous causality tests reject: there is correlation between the residuals in the same quarter.
+
+\section*{4. Six directions: system and pairs compared}
+
+For the direction $x_j\to x_i$ we test $H_0$: the three lag coefficients of $x_j$ in the equation of $x_i$ are zero. In the trivariate VAR the test is a Wald test in $F(3,287)$ form on the equation of $x_i$, which also contains the lags of the third variable. In the bivariate analysis we estimate a VAR(3) on the pair alone, with the same constant, the same dummies and the same sample ($F(3,290)$). In this way the only difference with respect to the system is the exclusion of the third variable. In both cases we use $p=3$ lags (Table~3).
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{llrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Granger} & \multicolumn{2}{c}{Instantaneous} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Cause & $H_0$ & $F$ & d.f. & p-value & $\chi^2(2)$ & p-value \\
+\midrule
+Compensation & comp does not $\to$ (cpi, prod) & 2.97 & (6, 861) & 0.007 & 23.7 & $<$0.001 \\
+CPI & cpi does not $\to$ (comp, prod) & 9.86 & (6, 861) & $<$0.001 & 11.6 & 0.003 \\
+Productivity & prod does not $\to$ (comp, cpi) & 1.33 & (6, 861) & 0.240 & 23.6 & $<$0.001 \\
+\bottomrule
+\end{tabular}
+\caption{Joint tests in the trivariate VAR(3). Granger, $H_0$: the lags of the ``cause'' variable have zero coefficients in the equations of the other two. Instantaneous, $H_0$: zero contemporaneous correlation between the residual of the variable and those of the other two; we expect it to be rejected, this being a reduced-form VAR.}
+\end{table}
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Trivariate VAR(3)} & \multicolumn{2}{c}{Bivariate VAR(3)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Direction & $F$ & p-value & $F$ & p-value \\
+\midrule
+comp $\to$ cpi & 4.41 & 0.005 & 5.12 & 0.002 \\
+comp $\to$ prod & 1.04 & 0.375 & 2.18 & 0.090 \\
+cpi $\to$ comp & 10.28 & $<$0.001 & 10.00 & $<$0.001 \\
+cpi $\to$ prod & 5.15 & 0.002 & 6.38 & $<$0.001 \\
+prod $\to$ comp & 1.93 & 0.125 & 1.59 & 0.192 \\
+prod $\to$ cpi & 0.75 & 0.524 & 1.40 & 0.244 \\
+\bottomrule
+\end{tabular}
+\caption{Granger causality by direction, VAR(3). Trivariate: the past of the third variable is also controlled for; bivariate: the third variable is excluded.}
+\end{table}
+
+At the 5\% level the decisions are identical in the system and in the pairs.
+\begin{itemize}
+\item \textbf{CPI $\leftrightarrow$ compensation}: the relation goes in both directions, with p-values always $<0.01$.
+\item \textbf{CPI $\to$ productivity}: the test rejects both in the system and in the pair.
+\item \textbf{Productivity leads neither compensation nor the CPI}: in the system the p-values are $>0.10$.
+\end{itemize}
+
+The role of the third variable shows up above all for compensation $\to$ productivity. In the pair there is a weak signal (0.090), which in the system disappears (0.375) when the past of inflation enters. The information of past compensation on productivity is therefore largely the same already contained in the CPI. For productivity $\to$ CPI too the p-value rises, from 0.244 to 0.524. The joint test of compensation (Table~2) therefore rejects only thanks to the direction towards the CPI, while that of the CPI is supported by both directions.
+
+\section*{5. Interpretation and limits}
+
+The VAR is estimated on the differences, so the conclusions concern quarterly \emph{growth rates}: growth of nominal compensation, inflation and productivity growth. The picture that emerges has inflation at the centre. Past inflation helps to forecast compensation growth: in the compensation equation the sum of the three inflation coefficients is 0.43, so in the short run, holding the other lags fixed, compensation adjusts to prices only in part, as already seen in Lab.~1. The opposite holds too, with a weaker effect: compensation growing faster leads more inflation (sum 0.20), in line with a wage--price mechanism in both directions. Precisely because of this feedback the sums do not measure the cumulated long-run effect. Past inflation also leads \emph{lower} productivity growth (sum -0.33).
+
+Productivity, instead, adds no information on the future of wages and prices. In the short run the growth of nominal compensation follows prices more than productivity. The link between compensation and productivity shows up rather in the same quarter: the correlation of the residuals is 0.25, the highest in the system. A possible explanation is that hours worked are in the denominator of both series, so that a shock to hours moves them together contemporaneously. This contemporaneous correlation says nothing about the direction.
+
+Finally, recall that Granger causality indicates additional predictive information \emph{in this model}, not an economic causal effect, and that a failure to reject does not prove that the link is absent either. The information set is in fact only the past of the series considered: an omitted variable (oil, monetary policy, unemployment) may generate spurious causality or hide a real one.
+
+\textbf{Limits.} The main limit is that a VAR in differences does not see any long-run relations between the levels.
+
+\textbf{Reproducibility.} The script \texttt{lab2/lab2\_granger.R} starts from the objects saved by Lab.~1 in \texttt{oggetti/} and generates the figures, the tables and all the numbers of the text (\texttt{lab2/tabelle/numeri.tex}).

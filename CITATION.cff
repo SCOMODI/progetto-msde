@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Se usi questo lavoro, citalo come segue. / If you use this work, please cite it as follows."
+title: "Compenso, prezzi e produttività negli Stati Uniti: dal VAR al VECM"
+type: software
+authors:
+  - family-names: "Canale"
+    given-names: "Antonio"
+  - family-names: "Librizzi"
+    given-names: "Stefano"
+  - family-names: "Menegon"
+    given-names: "Nicola"
+  - family-names: "Santi"
+    given-names: "Riccardo"
+abstract: "Progetto in sei laboratori (VAR, diagnostica, IRF, previsioni, radici unitarie, VECM) su compenso orario, CPI e produttività oraria negli Stati Uniti (nonfarm business, 1947Q1-2025Q3)."

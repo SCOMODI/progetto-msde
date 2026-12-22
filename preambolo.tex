@@ -1,0 +1,23 @@
+% Preambolo comune ai sei report e al documento unico.
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1.9cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[labelfont=bf,font=small]{caption}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+% Intestazione di un laboratorio: numero, titolo e autori.
+\newcommand{\intestazionelab}[2]{%
+\begin{center}
+{\Large\bfseries Laboratorio #1 -- #2}\\[4pt]
+{\small Gruppo \textit{Scomodi} \ $\cdot$ \ Terna C (compenso orario, CPI, produttivit\`a oraria) \ $\cdot$ \ Stati Uniti, \textit{nonfarm business}, trimestrale}\\[6pt]
+Canale Antonio - Librizzi Stefano - Menegon Nicola - Santi Riccardo
+\end{center}}

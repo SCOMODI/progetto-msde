@@ -1,0 +1,122 @@
+% Body of Lab 3 (English translation).
+
+In this lab we use the VAR(3) confirmed in Lab.~2 to study how the three variables react over time to a shock (impulse response functions, IRF) and how much each shock contributes to the forecast error variance (FEVD). The specification is unchanged: changes $\Delta X_t = 100\,\Delta\log Z_t$, constant and dummies D2020Q2 and D2020Q3. Estimation is carried out on the training set (1947Q1--2022Q3). The effective sample starts in 1948Q1 ($T=299$): the first quarter is lost in computing the differences and the following three serve as initial values for the lags of the VAR(3). The responses concern the \emph{quarterly growth rates}, expressed in percentage points, of nominal compensation, CPI and productivity. The sum of the responses from $0$ to $h$ gives instead the cumulated effect on the log-level, that is the percentage change of the level after $h$ quarters.
+
+\section*{1. The model and the ordering of the variables}
+
+\begin{minipage}[t]{0.57\textwidth}
+\vspace{0pt}
+The innovations of the VAR are contemporaneously correlated (Table~1), in particular those of compensation and productivity. Computing orthogonalized IRFs and the FEVD instead requires mutually uncorrelated shocks. We obtain them with the Cholesky decomposition of the residual covariance matrix, $\hat\Sigma = PP'$, which requires fixing an ordering of the variables.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.40\textwidth}
+\vspace{0pt}
+\centering\small
+\input{\tabdir tabelle/tab1_correlazioni.tex}
+\captionof{table}{Correlations and standard deviations of the VAR(3) residuals.}
+\end{minipage}
+
+\medskip
+The ordering imposes restrictions on the contemporaneous effects, that is on which variable can react to which in the quarter of the shock, and through the dynamics of the VAR it affects IRFs and FEVD at all horizons. It cannot be established with statistical tests: Granger tests concern the predictive contribution of past values, while the instantaneous causality test rejects the null hypothesis of uncorrelated innovations, but does not indicate the direction of the link. The choice is therefore based on economic considerations and remains a working hypothesis, to be assessed by comparing the results with a second ordering.
+
+\textbf{Ordering A: prod, comp, cpi.} In the quarter of the shock ($h=0$) the \textit{prod} shock can affect all three variables, the \textit{comp} shock only \textit{comp} and \textit{cpi}, the \textit{cpi} shock only \textit{cpi}.
+\begin{itemize}
+\item \textit{prod} first: hourly productivity depends on technology and capital, which evolve slowly, but also on the composition of hours worked across workers and sectors, which can change quickly in phases of slowdown or acceleration of the economy. The assumption that \textit{prod} does not react to compensation and prices within the quarter is therefore an approximation.
+\item \textit{comp} second: compensation is largely set by contracts negotiated in advance and does not react immediately to prices; it can however move together with productivity, because both series are ratios with hours worked $H_t$ in the denominator.
+\item \textit{cpi} last: prices usually adjust more quickly and can already incorporate changes in labour cost within the same quarter.
+\end{itemize}
+\textbf{Ordering B (reverse): cpi, comp, prod.} In this ordering prices come first: a shock to the CPI can affect compensation and productivity already in the same quarter, as would happen for instance if compensation were indexed to inflation. Compensation comes second: its shock can affect productivity at $h=0$, but no longer the CPI. Productivity comes last: output and hours worked can adjust within the quarter to changes in prices and compensation, and productivity, which is their ratio, is immediately affected; its own shock, instead, at $h=0$ affects only productivity itself.
+
+To obtain ordering B we estimated the VAR again with the data columns reordered, on the same training set, with the same number of lags and the same deterministic terms. The reduced-form estimates are therefore identical and only appear in a different order; what changes is the Cholesky decomposition, that is the way innovations are attributed to the individual shocks.
+
+\section*{2--3. Orthogonalized IRFs and three commented responses}
+
+For each ordering we compute all nine orthogonalized responses up to 8 quarters, with 95\% bootstrap confidence intervals based on 500 replications (in the following ``bands''). When the band does not contain zero, the response at that horizon is significantly different from zero at the 5\% level. Each shock has size equal to one standard deviation of the orthogonalized innovation; responses read in percentage points of quarterly growth. For the first variable of the ordering, the impact response to its own shock coincides with the standard deviation of the residuals of its equation (0.81 for \textit{prod} in ordering A, Table~1). For the following variables it is smaller than the respective standard deviation in Table~1 (0.69 for \textit{comp} and 0.50 for \textit{cpi}), because the Cholesky decomposition attributes part of the variance of their residuals to the shocks of the variables that precede them: the sizes therefore depend on the chosen ordering. Fig.~1 and Table~2 report the three commented pairs in the two orderings.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure_en/fig1_irf_coppie.pdf}
+\caption{Orthogonalized IRFs of the VAR(3): response of the quarterly growth rate (percentage points) to a one-standard-deviation shock, for horizons 0--8 quarters. Row 1: ordering A; row 2: ordering B. Shaded area: 95\% bootstrap confidence interval (500 replications). Same scale per column.}
+\end{figure}
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{lrcc r}
+\toprule
+ & \multicolumn{2}{c}{Response (\% points)} & Horizons $h$ with & Effect on the level \\
+\cmidrule(lr){2-3}
+ & on impact & maximum & 95\% CI $\not\ni 0$ & after 8 qtrs (\%) \\
+\midrule
+\multicolumn{5}{l}{\textbf{\textit{prod} shock $\to$ \textit{comp} response}} \\
+\hspace{1em}Ordering A: prod, comp, cpi & 0.18 & 0.18 ($h=0$) & 0 & 0.38 \\
+\hspace{1em}Ordering B: cpi, comp, prod & 0.00 & 0.09 ($h=1$) & 1 & 0.18 \\
+\multicolumn{5}{l}{\textbf{\textit{comp} shock $\to$ \textit{cpi} response}} \\
+\hspace{1em}Ordering A: prod, comp, cpi & 0.08 & 0.15 ($h=1$) & 0--8 & 0.85 \\
+\hspace{1em}Ordering B: cpi, comp, prod & 0.00 & 0.11 ($h=2$) & 1--2, 4--8 & 0.62 \\
+\multicolumn{5}{l}{\textbf{\textit{cpi} shock $\to$ \textit{comp} response}} \\
+\hspace{1em}Ordering A: prod, comp, cpi & 0.00 & 0.20 ($h=1$) & 1, 3--8 & 0.78 \\
+\hspace{1em}Ordering B: cpi, comp, prod & 0.09 & 0.19 ($h=1$) & 0--1, 3--8 & 0.92 \\
+\bottomrule
+\end{tabular}
+\caption{Summary of the three responses of Fig.~1. Maximum response: in absolute value, with the quarter in which it is reached. Horizons $h$ with 95\% CI $\not\ni 0$: quarters in which the 95\% bootstrap interval does not contain zero, that is in which the response is significantly different from zero at 5\%. Effect on the level: sum of the responses from 0 to 8, that is the percentage change of the level of the variable after 8 quarters.}
+\end{table}
+
+We comment on the three pairs in ordering A (row 1 of Fig.~1).
+
+\textbf{\textit{prod} $\to$ \textit{comp}.} The response is positive and concentrated on impact: 0.18 percentage points at $h=0$, which is also the maximum value. It is significant only at $h=0$: already at $h=1$ it falls to 0.07 and the band contains zero, and from $h=2$ it is close to zero (it does not exceed 0.04). After 8 quarters the effect on the level of compensation is 0.38\%.
+
+\textbf{\textit{comp} $\to$ \textit{cpi}.} The response is positive already on impact (0.08) and reaches its maximum at $h=1$ (0.15); then it decreases slowly: at $h=8$ it is still 0.06, about 40\% of the maximum, so within the 8 quarters considered it does not become close to zero and the band excludes zero at all horizons. The slowness is consistent with the largest eigenvalue of the companion matrix estimated in Lab.~2 (0.884). After 8 quarters the effect on the level of the CPI is 0.85\%. The persistence is consistent with that of inflation already observed in Lab.~2 and with the rejection of the null of Granger non-causality \textit{comp} $\to$ \textit{cpi}.
+
+\textbf{\textit{cpi} $\to$ \textit{comp}.} On impact the response is zero by construction, because in ordering A the CPI follows compensation. It reaches its maximum at $h=1$ (0.20), falls almost to zero at $h=2$ and then becomes positive again in a persistent way; it is significant at $h=1$ and from $h=3$ to $h=8$. At $h=8$ it is still 0.07: this response too does not become close to zero within 8 quarters, and the almost null value at $h=2$ looks like an isolated dip, not the exhaustion of the response. After 8 quarters the effect on the level of compensation is 0.78\%.
+
+The research question concerns the long-run link between real compensation and productivity. Compensation in the VAR is nominal: real compensation is not a variable of the model, but we derive its effect as the difference between the cumulated effects on compensation and CPI (\textit{comp} $-$ \textit{cpi}). These are point estimates: the bootstrap bands concern the single responses and not their difference, so we do not have a confidence interval for the effect on real compensation. The IRFs cover only the first two years, but already on this horizon the point estimates indicate that real compensation does not follow productivity one to one. In ordering A, eight quarters after a \textit{prod} shock productivity is 0.77\% higher, while real compensation grows only by 0.28\%, a little more than a third. The productivity shock therefore seems to be transmitted to nominal compensation to a limited extent and for a short period; in Sec.~5, however, we show that this result depends on the ordering. After a price shock, instead, nominal compensation increases persistently (0.78\%), but less than the CPI (1.76\%), so that the change in real compensation is negative ($-0.97\%$): in the short run nominal compensation seems to adjust to inflation only in part. We do not attribute an economic nature to the shocks (demand, supply, technology): they are innovations orthogonalized according to the chosen ordering. The \textit{prod} shock, for example, does not necessarily correspond to technological progress: since hours worked are in the denominator of both productivity and hourly compensation, a change in hours affects both series in the same quarter and, in ordering A, is attributed to the \textit{prod} shock.
+
+\section*{4. FEVD at 1 and 8 quarters}
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Ordering A (prod, comp, cpi)} & \multicolumn{3}{c}{Ordering B (cpi, comp, prod)} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Variable & $h$ & prod shock & comp shock & cpi shock & prod shock & comp shock & cpi shock \\
+\midrule
+prod & 1 & 100.0 & 0.0 & 0.0 & 91.4 & 7.1 & 1.5 \\
+     & 8 & 93.7 & 1.1 & 5.2 & 86.0 & 7.6 & 6.4 \\
+\addlinespace
+comp & 1 & 6.2 & 93.8 & 0.0 & 0.0 & 98.5 & 1.5 \\
+     & 8 & 6.0 & 80.3 & 13.7 & 1.7 & 82.6 & 15.8 \\
+\addlinespace
+cpi  & 1 & 1.5 & 2.6 & 95.9 & 0.0 & 0.0 & 100.0 \\
+     & 8 & 1.5 & 14.9 & 83.6 & 0.8 & 8.8 & 90.4 \\
+\bottomrule
+\end{tabular}
+\caption{FEVD (\%) of the VAR(3): share of the $h$-quarter forecast error variance of each variable attributed to each shock. In both orderings the columns are arranged as prod, comp, cpi; each row of each ordering sums to 100.}
+\end{table}
+
+Fig.~2 shows the evolution of the shares, summarized in Table~3 at the two comparison horizons. In both orderings, at one quarter the largest share of the forecast error variance of each variable is attributed to its own shock; at eight quarters this share decreases, but remains the highest. The contribution of the compensation shock to the variance of the CPI and of the CPI shock to the variance of compensation increases above all. In ordering A, for instance, the share of the compensation shock in the variance of the CPI goes from 2.6\% at one quarter to 14.9\% at eight quarters, and that of the CPI shock in the variance of compensation from 0.0\% to 13.7\%. The variance of productivity instead remains largely attributed to its own shock, although the contribution of the CPI shock grows with the horizon, in line with the Granger causality \textit{cpi} $\to$ \textit{prod} found in Lab.~2.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure_en/fig2_fevd.pdf}
+\caption{FEVD of the VAR(3) for horizons from 1 to 8 quarters: share (\%) of the forecast error variance of each variable attributed to each shock. Row 1: ordering A; row 2: ordering B. Each shock has the same colour in the two orderings.}
+\end{figure}
+
+\section*{5. Comparison with the reverse ordering}
+
+\textbf{IRF (Fig.~1, row 2, and Table~2).} The responses remain mostly positive; in ordering B the \textit{prod} $\to$ \textit{comp} response takes a negative value at $h=2$, which however is not significantly different from zero. In all three pairs the persistence of the response is similar in the two orderings; what changes are the response at $h=0$, the size and the quarter of the maximum.
+\begin{itemize}
+\item \textbf{\textit{prod} $\to$ \textit{comp}} is the response most sensitive to the ordering. In ordering B productivity is last and the impact response is zero by construction; the maximum falls from 0.18 (at $h=0$) to 0.09 (at $h=1$), and in both orderings the response is significant in a single quarter. The cumulated effect on compensation halves (0.18\% against 0.38\%) and that on real compensation almost vanishes (from 0.28\% to 0.01\%). About half of the cumulated response in ordering A seems to reflect the contemporaneous correlation between the residuals (Table~1), which that ordering attributes by construction to the \textit{prod} shock.
+\item \textbf{\textit{comp} $\to$ \textit{cpi}} loses the impact effect and the maximum moves to $h=2$ (0.11 instead of 0.15). The subsequent dynamics remains persistent and significant from $h=1$ to $h=8$, except at $h=3$, but the cumulated effect decreases (from 0.85\% to 0.62\%).
+\item \textbf{\textit{cpi} $\to$ \textit{comp}} has a non-zero impact response (0.09); from the first quarter on the profile is almost identical to that of ordering A and is significant at the same horizons ($h=1$ and from $h=3$ to $h=8$), besides the impact. The cumulated effect on compensation increases (from 0.78\% to 0.92\%), while the reduction in real compensation remains similar ($-0.97\%$ and $-0.92\%$).
+\end{itemize}
+\textbf{FEVD (Fig.~2 and Table~3).} In both orderings the largest share remains attributed to the shock of the variable itself. The differences at one quarter follow the position of the variables: in ordering B the compensation shock already explains at one quarter 7.1\% of the forecast error variance of productivity, while the productivity shock does not contribute to that of compensation (0.0\%). At eight quarters the contribution of the CPI shock to the variance of compensation is similar in the two orderings (13.7\% and 15.8\%), while that of the compensation shock to the variance of the CPI is smaller in ordering B (8.8\% against 14.9\%).
+
+\section*{6. Conclusions and limits}
+
+With respect to the research question, the point estimates indicate that in the first two years real compensation does not seem to follow productivity one to one. Nominal compensation responds to prices persistently but less than proportionally. According to the point estimates, after a CPI shock real compensation falls by about 1\% in both orderings. The share of the productivity increase that is transmitted to real compensation depends instead on the ordering: about a third in ordering A, almost nil in ordering B. The long-run link between the levels will be assessed with the ADF and Johansen tests.
+
+Changing the ordering, the following remain similar: the prevailing sign of the three responses; the persistent response of compensation to inflation (significant from $h=3$ to $h=8$) and the resulting reduction in real compensation; the positive and persistent response of inflation to compensation; the fact that the forecast error variance of each variable is attributed mostly to its own shock. What changes substantially instead are the impact responses and everything that depends on the contemporaneous correlation between compensation and productivity: in particular the share of productivity transmitted to real compensation and, in part, the contribution of compensation to the variance of the CPI. These results depend on the assumptions about contemporaneous effects and must not be interpreted as conclusions independent of the ordering. The comparison does not allow us to establish which of the two orderings is correct and is not a statistical test of the differences between the curves.
+
+\textbf{Limits.} (i) The shocks are identified only by the chosen ordering, not by an economic theory: they are not ``demand'' or ``technology'' shocks. (ii) The VAR is estimated in differences: the responses concern growth rates over a horizon of 8 quarters and give no information on a possible long-run link between real compensation and productivity. (iii) The system includes only three variables: the effects of omitted variables (oil price, monetary policy, unemployment) end up in the innovations and can distort the responses. (iv) The bootstrap intervals are pointwise, that is they hold horizon by horizon and not for the whole curve, and they resample the residuals as if they were independent and homoskedastic; in Lab.~2 we instead found ARCH effects and fat tails, so the effective coverage level may differ from 95\%.
+
+\textbf{Reproducibility.} The script \texttt{lab3/lab3\_irf\_fevd.R} starts from the objects saved by Labs.~1--2 in \texttt{oggetti/}, computes all nine IRFs and the FEVD for each ordering and generates figures, tables and the numbers of the text (\texttt{lab3/tabelle/numeri.tex}). The plots of all the IRFs in the two orderings, not shown in the report, are produced by the same script.

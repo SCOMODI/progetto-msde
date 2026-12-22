@@ -1,0 +1,13 @@
+\begin{tabular}{llrrrrrrrrl}
+\toprule
+ & & & & \multicolumn{2}{c}{Su comp} & \multicolumn{5}{c}{ADF sui residui} \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-11}
+Dipendente & Relazione stimata (OLS) & $R^2$ & DW & cpi & prod & $m$ & $\tau$ & LM(4) & LB(12) & Esito \\
+\midrule
+Compenso & $\mathrm{comp} = \ensuremath{-3.35} + 0.84\,\mathrm{cpi} + 0.90\,\mathrm{prod}$ & 0.997 & 0.032 & 0.84 & 0.90 & 2 & \ensuremath{-0.64} & 0.67 & 0.23 & non rif. \\
+CPI & $\mathrm{cpi} = 3.29 + 1.09\,\mathrm{comp} - 0.82\,\mathrm{prod}$ & 0.994 & 0.025 & 0.92 & 0.75 & 7 & \ensuremath{-1.11} & 0.58 & 0.98 & non rif. \\
+Produttivit\`a & $\mathrm{prod} = 3.35 + 0.84\,\mathrm{comp} - 0.59\,\mathrm{cpi}$ & 0.983 & 0.034 & 0.70 & 1.19 & 2 & \ensuremath{-0.37} & 0.36 & 0.55 & non rif. \\
+\midrule
+\multicolumn{6}{l}{Vettore imposto $(1,-1,-1)$: comp $-$ cpi $-$ prod, ADF con costante} & 1 & 1.96 & 0.63 & 0.18 & non rif. \\
+\bottomrule
+\end{tabular}

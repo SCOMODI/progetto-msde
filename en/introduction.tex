@@ -1,0 +1,19 @@
+% Introduction (English version).
+
+This document collects the six labs of the project for the course Statistical Models for Economic Data (\textit{Modelli statistici per dati economici}), carried out by the group \textit{Scomodi}. The project studies three quarterly series for the United States, \textit{nonfarm business} sector: nominal hourly compensation, the consumer price index (CPI) and hourly productivity, from 1947Q1 to 2025Q3 (315 quarters). The data come from FRED; sources, definitions and the conversion of the CPI from monthly to quarterly are described in the \textit{data sheet} (\texttt{scheda\_dati\_C.pdf}) and in \texttt{preparazione\_dati.R}.
+
+\textbf{The question.} The common thread is a simple question: does real compensation, that is nominal compensation deflated with the CPI, follow productivity? In terms of the logs of the three series, we ask whether the combination $\textit{comp}-\textit{cpi}-\textit{prod}$ behaves in a stationary way, that is whether in the long run real wages and productivity grow together, and how the three variables influence each other in the short run: which ones lead the others, how they react to a shock and how far they can be forecast.
+
+\textbf{How the work proceeds.} The labs follow one another, and each uses the results of the previous one.
+\begin{itemize}
+\item \textit{Lab.~1}: exploratory analysis, choice of the transformation (differences of logarithms) and specification and estimation of the VAR in differences.
+\item \textit{Lab.~2}: diagnostics of the VAR residuals and Granger causality tests.
+\item \textit{Lab.~3}: impulse response functions and forecast error variance decomposition, with two different orderings of the variables.
+\item \textit{Lab.~4}: comparison of the VAR forecasts with three univariate benchmarks (ARIMA), from successive origins and with the Diebold--Mariano test.
+\item \textit{Lab.~5}: unit root tests, order of integration of the series and cointegration with the Engle--Granger procedure.
+\item \textit{Lab.~6}: Johansen procedure, error correction model (VECM) and final comparison with the VAR in differences.
+\end{itemize}
+
+\textbf{A choice that changes along the way.} In Labs.~1--3 the last 12 quarters (2022Q4--2025Q3) are set aside as a test set and are not used; the training set therefore ends in 2022Q3. From Lab.~4, to assess forecasts up to two years ahead, the test set is enlarged to 48 quarters (2013Q4--2025Q3) and the training set stops at 2013Q3 (267 quarters); from then on the COVID dummies are no longer needed, because those quarters fall in the test set. This split stays the same in Labs.~5 and 6. The numbers of the first three labs, estimated on a longer sample, are therefore not directly comparable with those of the last three.
+
+\textbf{Organization of the document.} Each lab is reported in the form in which we submitted it, with its own numbering of sections, tables and figures; references such as ``Lab.~4, Sec.~3'' refer to the chapters of this document. The general conclusions close the work. The R code that produces figures, tables and numbers of each lab is in the lab's folder, and the \texttt{README} explains how to reproduce the results. The text of the labs was originally written in Italian; this is a translation, and the figures are the English-labelled versions produced by the same R scripts.

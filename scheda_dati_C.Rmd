@@ -1,0 +1,72 @@
+---
+output:
+  pdf_document:
+    latex_engine: pdflatex
+lang: it
+geometry: "left=1.4cm,right=1.4cm,top=0.8cm,bottom=1.2cm"
+fontsize: 10pt
+---
+
+\begin{center}
+{\LARGE Scheda dati — Gruppo Scomodi}\\[4pt]
+{\large Progetto VAR–VECM · Terna C (retribuzioni, prezzi, produttività) · Stati Uniti}
+\end{center}
+
+**Paese:** Stati Uniti. **Terna:** C — compenso orario nominale, prezzi al consumo, produttività oraria reale.
+**Domanda economica:** il compenso reale e la produttività mantengono un legame stabile di lungo periodo?
+La distribuzione del reddito e la differenza fra CPI e deflatore della produzione possono modificarlo.
+
+| | Compenso orario nominale | Prezzi al consumo | Produttività oraria reale |
+|---|---|---|---|
+| Titolo (FRED) | Nonfarm Business Sector: Hourly Compensation for All Workers | Consumer Price Index for All Urban Consumers: All Items in U.S. City Average | Nonfarm Business Sector: Labor Productivity (Output per Hour) for All Workers |
+| Codice FRED | COMPNFB | CPIAUCSL | OPHNFB |
+| Fonte originaria | U.S. Bureau of Labor Statistics, *Productivity and Costs* | U.S. Bureau of Labor Statistics, *Consumer Price Index* | U.S. Bureau of Labor Statistics, *Productivity and Costs* |
+| Unità (originale) | Indice 2017=100 | Indice 1982–84=100 | Indice 2017=100 |
+| Frequenza (originale) | Trimestrale | Mensile | Trimestrale |
+| Destagionalizzazione | Sì | Sì | Sì |
+| Disponibilità | 1947Q1–2026Q2 | 1947M01–2026M09; manca 2025M10 | 1947Q1–2026Q2 |
+| Aggregazione | nessuna | media dei 3 livelli mensili | nessuna |
+| Variabile nel modello | $x_{1t}=\log Z_{1t}$ | $x_{2t}=\log Z_{2t}$ | $x_{3t}=\log Z_{3t}$ |
+
+**Link:** https://fred.stlouisfed.org/series/COMPNFB, .../CPIAUCSL, .../OPHNFB.
+**Archivio:** FRED, Federal Reserve Bank of St. Louis. **Data di estrazione:** 29/10/2026.
+
+**Definizioni.** Compenso orario = salari + contributi sociali a carico del datore di lavoro; produttività =
+output reale per ora lavorata; CPI = prezzi dei consumi delle famiglie urbane. Escluso il costo del lavoro per
+unità di prodotto (legato per definizione alle altre due). Il compenso non è deflazionato in anticipo:
+$x_{1t}-x_{2t}$ è il log del compenso reale.
+
+**Frequenza e trasformazioni.** Due serie sono trimestrali, quindi l'analisi è trimestrale. Il CPI mensile è
+aggregato a trimestre con la media dei tre livelli mensili, escludendo i trimestri incompleti; il logaritmo è
+applicato dopo l'aggregazione. Nessuna interpolazione. Le tre serie sono riportate a **2017=100 (media 2017)
+solo per leggibilità dei grafici**: è una moltiplicazione per una costante, quindi nei logaritmi cambia solo
+l'intercetta e differenze.
+
+**Periodo e numerosità.** Periodo comune 1947Q1–2025Q3, $n=315$ trimestri.
+Training set 1947Q1–2022Q3 (303 trimestri); test set 2022Q4–2025Q3 (ultimi 12 trimestri).
+Il campione termina al 2025Q3 perché il CPI di ottobre 2025 non è stato pubblicato (sospensione delle attività
+federali): il 2025Q4 è incompleto e non viene ricostruito. Origini mobili nel test set, orizzonti $h=1,4,8$.
+
+**Controlli effettuati.** Serie positive, nessun valore mancante e nessun trimestre saltato nel periodo comune;
+livelli (non tassi di crescita) scaricati come serie intere, con una sola base per serie; aggregazione e
+ribasamento verificati a mano su un trimestre (2020Q1) nello script.
+
+**Lievi scostamenti dalla definizione della terna C.**
+
+* *Copertura:* settore *nonfarm business* (circa tre quarti del PIL) anziché economia totale: per gli USA le
+  serie per ora lavorata dell'economia totale esistono solo annuali. Compenso e produttività coprono lo stesso
+  settore e le stesse ore; sono esclusi i comparti in cui l'output è misurato dagli input (pubblica
+  amministrazione). È la misura di riferimento del BLS e della letteratura su produttività e salari.
+* *Fonte:* BLS (via FRED) anziché OECD Productivity Statistics; definizioni equivalenti (compenso comprensivo
+  dei contributi del datore, output reale per ora lavorata).
+
+**Limiti e possibili rotture.**
+
+* Il CPI riguarda tutti i consumatori urbani, la produttività l'output del settore: il divario fra CPI e
+  deflatore dell'output incide sul legame fra compenso reale e produttività.
+* 2020Q2–Q3: salto del compenso orario e della produttività per effetto di composizione (perdita di posti a
+  basso salario durante la pandemia); nel VAR è trattato con due dummy impulsive (2020Q2, 2020Q3).
+
+**File.** `dati_USA_terna_C.csv` (date, comp, cpi, prod: livelli trimestrali, indici 2017=100);
+`preparazione_dati.R` (download, archiviazione dei dati grezzi in `dati_grezzi/`, aggregazione, ribasamento,
+controllo, grafici).

@@ -1,0 +1,112 @@
+% Body of Lab 4 (English translation).
+
+The question of this lab is whether the VAR forecasts better than three univariate models, one per series, and for which variables and horizons.
+
+\section*{1. Models and samples}
+
+\textbf{New test set.} The 12 quarters used so far are probably too few to assess forecasts up to two years ahead: we enlarge the test set to 48 quarters (2013Q4--2025Q3), and the training set becomes 1947Q1--2013Q3 (267 quarters). The split remains valid for the following labs. The COVID period now falls in the test set, so we remove the dummies D2020Q2 and D2020Q3 from the VAR.
+
+\textbf{Order of the VAR.} With respect to Lab.~1 two things change: the training set is 36 quarters shorter (it ends in 2013Q3 instead of 2022Q3) and the model loses the COVID dummies. The VAR(3) of Lab.~1 was also chosen by looking at the years 2013Q4--2022Q3, which are now part of the test set: keeping it without rechecking would mean using the test set to specify the model and evaluating the forecasts too optimistically. We therefore repeated the procedure of Lab.~1 on the new training set alone. With $q_{\max}=8$ the AIC chooses $q=3$, HQ and BIC $q=1$, even widening to 12 lags. Estimating VAR(1) and VAR(3) on the same effective sample (1948Q1--2013Q3, $T=263$, against $T=299$ in Lab.~1), the AIC prefers the VAR(3) (1617.5 against 1622.1), the BIC the VAR(1), and the LR test rejects the hypothesis that lags 2 and 3 are zero (LR\,=\,39.0, 18 d.f., p-value 0.003; Table~1A). The VAR(1) also leaves autocorrelation in the residuals (portmanteau p-value 0.002), the VAR(3) reduces it, without eliminating it (0.046). The outcomes coincide with those of Lab.~1 (AIC 3, HQ and BIC 1, LR 39.1 with p-value 0.003): we confirm the VAR(3), now with the constant alone.
+
+\textbf{Univariate benchmarks.} Let $Z_t$ denote the level of one of the three series (hourly compensation, CPI or hourly productivity). For each series we use the same transformation as the VAR: an ARMA$(p,q)$ with a mean on the changes $100\,\Delta\log Z_t$, that is an ARIMA$(p,1,q)$ with drift on $100\log Z_t$. The orders were chosen starting from the ACF and PACF of the differences recomputed on the new training set alone, very similar to those of Lab.~1 (Table~1 and Fig.~2 of that report), and comparing a few candidates (Table~1B). In choosing the orders we aimed at approximately white-noise residuals; for compensation no candidate achieves them (Table~1B).
+\begin{itemize}
+\item \textit{Compensation.} The autocorrelations of the differences are low, between 0.2 and 0.4, but stay at these values for many lags and there is no point where ACF or PACF vanish. This pattern is typical of an ARMA(1,1) with an AR coefficient close to one: the estimates are indeed $\hat\phi=0.97$ and $\hat\theta=-0.82$. The function \texttt{auto.arima} would instead choose an ARMA(2,1): the LR test rejects at 5\% the hypothesis that the second AR coefficient is zero (LR 4.4, 1 d.f., p-value 0.036) and the AIC prefers it (598.8 against 601.2), but the BIC prefers the ARMA(1,1) and the residuals do not improve: in both models significant autocorrelation remains, concentrated at lags 8, 12 and 24, as already in the compensation equation of the VAR (Lab.~2). We do not try to remove it by adding more parameters and keep the simpler model, the ARIMA(1,1,1).
+\item \textit{CPI.} Inflation is persistent: the ACF of the differences decays slowly and stays significant for all the first 12 lags. The PACF has a clear spike at the first lag, but does not vanish immediately: there are significant values at lags 3 and 4 as well. AR(1) and ARMA(1,1) therefore leave autocorrelation in the residuals. With the ARMA(3,1) the Ljung--Box test no longer rejects at 5\% the hypothesis of no autocorrelation (p-value 0.055 at 12 lags and 0.060 at 24, still close to the threshold); the model is the best for both AIC and BIC and uses three AR lags, like the VAR. We therefore keep the ARIMA(3,1,1), which is also the choice of \texttt{auto.arima}.
+\item \textit{Productivity.} The differences look very much like white noise: the autocorrelations are all small and the Ljung--Box test does not reject the hypothesis of no autocorrelation up to lag 12 (p-value 0.175), as already in Lab.~1. With two AR lags the AIC goes from 707.6 to 705.5 and the LR test rejects at 5\% the hypothesis that the two coefficients are zero (LR 6.1, 2 d.f., p-value 0.048), but the BIC prefers the model without lags, whose residuals show no autocorrelation. We therefore keep the simpler model, a random walk with drift (ARIMA(0,1,0)), which forecasts the average growth for every future quarter; the AR(2), chosen by \texttt{auto.arima}, will be used in the check of Sec.~3.
+\end{itemize}
+In all three models the $t$ test rejects the hypothesis that the drift is zero: the estimates imply an average growth of about 1.22\%, 0.90\% and 0.55\% per quarter.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{lrrrrr}
+\multicolumn{6}{l}{\textit{A. VAR with constant, 1948Q1--2013Q3 ($T=263$)}} \\
+\toprule
+Model & Parameters & AIC & BIC & PT(12) & Max root \\
+\midrule
+VAR(1) & 12 & 1622.1 & 1664.9 & 0.002 & 0.749 \\
+\textbf{VAR(3)} & 30 & 1617.5 & 1724.7 & 0.046 & 0.884 \\
+\midrule
+\multicolumn{6}{l}{LR test, VAR(3) against VAR(1): 39.0 with 18 d.f., p-value 0.003} \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{llrrrr}
+\multicolumn{6}{l}{\textit{B. ARMA$(p,q)$ with a mean on $100\,\Delta\log Z_t$}} \\
+\toprule
+Series & $(p,q)$ & AIC & BIC & LB(12) & LB(24) \\
+\midrule
+Compensation & \textbf{(1, 1)} & 601.2 & 615.6 & $<$0.001 & 0.001 \\
+ & (2, 1) & 598.8 & 616.8 & 0.001 & 0.003 \\
+ & (4, 0) & 601.5 & 623.0 & 0.002 & 0.003 \\
+\addlinespace
+CPI & (1, 0) & 447.2 & 458.0 & $<$0.001 & $<$0.001 \\
+ & (1, 1) & 441.9 & 456.3 & $<$0.001 & 0.003 \\
+ & \textbf{(3, 1)} & 423.6 & 445.1 & 0.055 & 0.060 \\
+\addlinespace
+Productivity & \textbf{(0, 0)} & 707.6 & 714.7 & 0.175 & 0.234 \\
+ & (1, 0) & 707.4 & 718.2 & 0.255 & 0.303 \\
+ & (2, 0) & 705.5 & 719.8 & 0.350 & 0.466 \\
+\bottomrule
+\end{tabular}
+\caption{Models chosen on the training set. The columns PT(12), LB(12) and LB(24) report the p-values of the adjusted portmanteau test and of the Ljung--Box test on the residuals; Max root is the largest modulus of the eigenvalues of the companion matrix; the LR test uses Sims' correction. Parameters: constants and lag coefficients ($\Sigma$ excluded). The chosen ARMAs are in bold; in panel A the chosen model is the VAR(3).}
+\end{table}
+
+\section*{2. Forecasts from successive origins}
+
+We use an \textit{expanding window}: at each origin $T$ we re-estimate the parameters of the VAR(3) and of the three ARIMAs with all the observations from 1947 to $T$, keeping the orders chosen on the training set fixed. The maximum horizon is $H=8$ quarters, that is two years. The first origin is the end of the training set (2013Q3), from which we forecast starting from 2013Q4; the last origin is 2023Q3, that is the last for which all the 8 following quarters are observed: 41 origins in all, the same for the VAR and for the three univariate models. The VAR(3) re-estimated at each origin remains stable: the largest modulus of the eigenvalues of the companion matrix does not exceed 0.889 (check reported in Lab.~6, Sec.~3).
+
+The VAR and the three ARMAs forecast the changes $y_t = 100\,\Delta x_t$, where $x_t=\log Z_t$ is the log-level of the series. To compare the forecasts with the data we bring them back to the log-level, adding the forecast changes to the last observed value: $\hat x_{T+h|T} = x_T + \frac{1}{100}\sum_{j=1}^{h}\hat y_{T+j|T}$. As forecast error we use $e_{T+h|T}=100\,(x_{T+h}-\hat x_{T+h|T})$, which is also the sum of the errors on the forecast quarterly growth rates up to horizon $h$. Since $100\log(Z_{T+h}/\hat Z_{T+h|T}) \approx 100\,(Z_{T+h}-\hat Z_{T+h|T})/\hat Z_{T+h|T}$, the error reads as a percentage gap between observed and forecast value on the original scale: an error of 1.5 indicates that the observed series is about 1.5\% above the forecast. The approximation is very good for errors of a few points and the measure does not depend on the unit of measurement of the series, so the errors of the three variables are comparable with one another. We report the results for $h=1$, 4 and 8.
+
+From 2020Q2 the estimates include the COVID period. We do not add dummies to account for it: the model was chosen on the training set, where COVID is not present, and modifying it now would mean using information from the test set.
+
+\section*{3. Accuracy and the Diebold--Mariano test}
+
+\textbf{Measures and tests.} Table~2 reports, for each variable and horizon, the comparison between the two models on the same 41 forecasts. The RMSE is the square root of the mean of the squared errors and, like the errors (Sec.~2), reads as an approximate percentage gap between observed and forecast level. The ratio between the RMSE of the VAR and that of the ARIMA (column ``Ratio'') summarizes the comparison: for values below 1 the VAR errs less. To assess whether the difference is statistically significant we use the Diebold--Mariano test with quadratic loss: for each origin the test computes the difference between the squared errors of the two models and tests $H_0$: the two models have the same expected quadratic loss. In the table we report statistic, p-value and decision at 5\%; negative values of the statistic indicate that the VAR errs less. The test, two-sided, is computed with \texttt{dm.test} (\texttt{power = 2}), specifying the horizon $h$ to account for the autocorrelation of the errors up to lag $h-1$. In the last columns of the table we repeat the comparison excluding the forecasts whose path $T+1,\dots,T+h$ includes 2020Q2 or 2020Q3 (Sec.~4).
+
+\textbf{RMSE.} At one quarter the ratios are close to 1 for all three variables (between 0.958 and 1.001): at this horizon the two models have a similar accuracy. At 4 and 8 quarters the differences depend on the variable:
+\begin{itemize}
+\item for the \textit{CPI} the VAR errs less and the advantage grows with the horizon (ratio 0.880 at $h=4$ and 0.818 at $h=8$);
+\item for \textit{compensation} the VAR reduces the RMSE by about 1\% at $h=4$ and 5\% at $h=8$ (ratios 0.991 and 0.947);
+\item for \textit{productivity} the random walk with drift has the smaller RMSE (ratios 1.017 and 1.076).
+\end{itemize}
+
+\begin{table}[!htb]
+\centering\scriptsize
+\input{\tabdir tabelle/tab2_accuratezza.tex}
+\caption{Accuracy of the forecasts of the VAR(3) and of the ARIMAs on the test set. $n$: forecasts evaluated; Ratio: RMSE of the VAR divided by RMSE of the ARIMA (below 1 the VAR errs less); decision of the Diebold--Mariano test at 5\% (``rej.'': $H_0$ rejected). Excluding COVID: forecasts including 2020Q2 or 2020Q3 are excluded.}
+\end{table}
+
+\textbf{Diebold--Mariano.} With 41 forecasts, RMSE differences of this size may be due to sampling variability. The test rejects the null hypothesis of equal expected loss in a single case, the CPI at 8 quarters, in favour of the VAR (statistic $-5.45$, p-value $<$0.001). This result must however be read with caution. At $h=8$ the forecasts made from consecutive origins have seven of the eight forecast quarters in common, so their errors are strongly autocorrelated: the 41 forecasts correspond to about five non-overlapping blocks of eight quarters, and the variance that the test must estimate is imprecise. If we estimate it with Bartlett weights, the p-value rises to 0.067 and at 5\% the test no longer rejects. In the other eight cases the test does not reject. This does not mean that the models are equivalent: with a test set of this length the test has little power.
+
+\textbf{Checks.} We repeated the exercise with a fixed-width \textit{rolling window} (equal to the 267 quarters of the training set) and with the ARIMAs chosen by \texttt{auto.arima}. The ratios change by at most 0.055 and 0.051 respectively, and the test decisions remain the same, except one: with the fixed window the p-value of the CPI at 8 quarters rises to 0.068 and the test no longer rejects.
+
+\section*{4. Plot and anomalous errors}
+
+Fig.~1 compares, for each variable and horizon, the observed change and those forecast by the two models. The largest errors are concentrated in two episodes.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure_en/fig1_previsioni.pdf}
+\caption{Forecasts from successive origins. Rows: variables; columns: $h=1,4,8$ quarters. On the horizontal axis the forecast quarter $T+h$; on the vertical axis the change from the origin, that is the change of the log-level between the origin $T$ and the forecast quarter, $100\,(x_{T+h}-x_T)$. This scale differs from the log-level only by $x_T$, which is known at the origin, so the errors are the same as in Table~2.}
+\end{figure}
+
+\begin{itemize}
+\item \textit{COVID.} In 2020Q2 hourly compensation and productivity suddenly rise, because hours worked collapse more than output and, probably, because it was mostly workers with lower wages who lost their jobs. A shock of this kind is not predictable with models that use only the past of the series, and it weighs on all the forecasts that include those quarters.
+\item \textit{Inflation 2021--2022.} Both models underestimate it at 4 and 8 quarters and then, in 2024, overestimate its duration. The largest error of the whole test set is that of the ARIMA of the CPI at $h=8$ from the origin 2020Q2 (forecast quarter 2022Q2): 11.75 points, against 5.97 of the VAR. It is the first origin whose estimate includes the anomalous quarter.
+\end{itemize}
+To understand how much these episodes matter we repeated the comparison excluding the forecasts that include 2020Q2 or 2020Q3 (last columns of Table~2). Without them the VAR loses the small advantage on compensation (ratios 1.161 and 1.209 at 4 and 8 quarters), while on the CPI it remains better, with a smaller margin (0.910 at 8 quarters, against 0.818 on the whole test set). The advantage on the CPI therefore does not depend only on COVID: at 8 quarters the VAR errs less also on the dates forecast before 2020 (ratio 0.811, 18 forecasts) and after 2023 (0.671, 7 forecasts).
+
+\section*{5. Conclusions}
+
+\textbf{Answer to the question.} On the 41 origins from 2013Q3 to 2023Q3 (forecast dates 2013Q4--2025Q3), with an expanding window and orders fixed on the training set, the VAR(3) does not produce forecasts of the log-levels significantly more accurate, at the 5\% level, than those of the ARIMA benchmarks, with a single non-robust exception: the CPI at $h=8$. In terms of RMSE the VAR has the smaller error in six cases out of nine, but the ratio falls below 0.9 only for the CPI at 4 and 8 quarters (0.880 and 0.818).
+
+\textbf{One-quarter forecasts.} At $h=1$ the RMSE ratios lie between 0.958 and 1.001 and the Diebold--Mariano test does not reject, for any series, the null hypothesis of equal expected quadratic loss.
+
+\textbf{CPI.} The RMSE ratio falls from 0.880 at $h=4$ to 0.818 at $h=8$; the reading does not change with the fixed window nor with the ARIMAs of \texttt{auto.arima}, and at $h=8$ the VAR errs less also on the dates forecast before 2020 and after 2023, so the point advantage does not depend only on COVID. The result is consistent with the predictive content of compensation for the CPI found in the Granger tests of Lab.~2 (\textit{comp} $\to$ \textit{cpi}, p-value 0.005, on a sample that reached 2022Q3). The significance, instead, is fragile: the test rejects at $h=8$ (p-value $<$ 0.001) but not at $h=4$ (p-value 0.107), and at $h=8$ the rejection disappears estimating the long-run variance with Bartlett weights (p-value 0.067) and with the fixed window. This is consistent with the overlap of the eight-step errors (Sec.~3). Excluding the forecasts that cross 2020Q2--2020Q3, a sensitivity analysis carried out afterwards and not used to specify the models, the ratio rises to 0.910 and, with the same variance estimate as in Table~2, the p-value is 0.046, close to the threshold: the check confirms the direction of the advantage, not its significance.
+
+\textbf{Compensation and productivity.} For compensation the ratios are 0.991 at $h=4$ and 0.947 at $h=8$ and exceed unity excluding 2020Q2--2020Q3 (1.161 and 1.209): the point advantage of the VAR is therefore tied to the forecasts that cross those quarters. For productivity the random walk with drift has a lower RMSE at 4 and 8 quarters (ratios 1.017 and 1.076). In neither case does the test reject. The Granger causality \textit{cpi} $\to$ \textit{prod} found in Lab.~2 (p-value 0.002, sample 1948Q1--2022Q3) therefore does not translate into an out-of-sample forecasting gain: a possible explanation is that the contribution of the CPI is small compared with the uncertainty with which the VAR estimates its additional parameters.
+
+\textbf{Limits.} Failing to reject does not prove that the models have the same forecasting accuracy: with 41 origins, overlapping multi-step errors and two exceptional episodes in the test set (2020Q2--2020Q3 and the inflation of 2021--2022), the test has little power. The conclusions concern only point forecasts, evaluated with quadratic loss. For compensation the residuals of the ARIMA(1,1,1) are not white noise (Table~1B): the benchmark is therefore not correctly specified and the comparison with the VAR for this series must be read with caution. The expanding window, finally, presupposes stable parameters over the whole sample from 1947; the check with a fixed window does not change the reading, except for the rejection on the CPI at $h=8$. The VAR's lack of advantage for compensation and productivity is anyway an admissible result.
+
+\textbf{Reproducibility.} The script \texttt{lab4/lab4\_previsioni.R} reproduces, starting from the data of Lab.~1, estimates, forecasts (with expanding window and with fixed window), tests, figure and tables of the text, and saves origins, forecast dates, observations, forecasts and errors in \texttt{previsioni\_errori.csv}, attached separately for Lab.~6.

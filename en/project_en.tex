@@ -1,0 +1,47 @@
+% English version of the full document: compile from the repository root with
+%   pdflatex en/project_en.tex   (twice, for the table of contents and bookmarks)
+\documentclass[10pt,a4paper]{article}
+\input{en/preamble_en.tex}
+\usepackage[hidelinks,pdftitle={Statistical Models for Economic Data -- project, group Scomodi},pdfauthor={Canale Antonio; Librizzi Stefano; Menegon Nicola; Santi Riccardo}]{hyperref}
+\newcommand{\labdir}{}
+\newcommand{\tabdir}{}
+\newcommand{\inclusionelab}[2]{%
+  \clearpage
+  \setcounter{table}{0}\setcounter{figure}{0}\setcounter{footnote}{0}%
+  \phantomsection\addcontentsline{toc}{section}{Lab #1 -- #2}%
+  \begingroup
+  \renewcommand{\labdir}{lab#1/}\renewcommand{\tabdir}{en/lab#1/}%
+  \intestazionelab{#1}{#2}%
+  \input{en/lab#1/testo_lab#1.tex}%
+  \endgroup}
+\renewcommand{\contentsname}{Contents}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\Huge\bfseries Compensation, prices and productivity in the United States\par}
+\vspace{0.6cm}
+{\Large A path through six labs, from the VAR to the VECM\par}
+\vspace{1.5cm}
+{\large Project for the course Statistical Models for Economic Data\par}
+{\large Group \textit{Scomodi} -- Set C\par}
+\vspace{1.5cm}
+{\large Canale Antonio\\ Librizzi Stefano\\ Menegon Nicola\\ Santi Riccardo\par}
+\vfill
+\end{titlepage}
+\tableofcontents
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{Introduction}
+{\centering{\Large\bfseries Introduction}\par}\medskip
+\input{en/introduction.tex}
+\inclusionelab{1}{Specification and estimation of the VAR}
+\inclusionelab{2}{Diagnostics and Granger causality}
+\inclusionelab{3}{Shocks and variance decomposition}
+\inclusionelab{4}{VAR forecasts}
+\inclusionelab{5}{Unit roots and cointegration}
+\inclusionelab{6}{VECM and final comparison}
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{General conclusions}
+{\centering{\Large\bfseries General conclusions}\par}\medskip
+\input{en/conclusions.tex}
+\end{document}

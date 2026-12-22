@@ -1,0 +1,141 @@
+% Body of Lab 5 (English translation).
+
+In this lab we check the order of integration of the three series and whether an equilibrium relation exists among their levels in the long run. We work on the logarithms (log-levels) of nominal hourly compensation (\textit{comp}), CPI (\textit{cpi}) and hourly productivity (\textit{prod}) and on their first differences. All the analyses use only the training set of Lab.~4, 1947Q1--2013Q3 (267 quarters); the test set is not used.
+
+\section*{1. ADF tests}
+
+For each series $z_t$, that is a log-level or its first difference, we apply the augmented Dickey--Fuller (ADF) test: we estimate with \texttt{ur.df} (package \texttt{urca}) the auxiliary regression
+\[
+\Delta z_t = a + b\,t + \gamma\, z_{t-1} + \sum_{j=1}^{m} \delta_j\, \Delta z_{t-j} + v_t
+\]
+and test the null hypothesis of a unit root, $H_0\colon \gamma=0$, against the alternative of stationarity, $H_1\colon \gamma<0$, with the $t$ statistic of $\gamma$, denoted $\tau$. Applied to the first differences, the same test checks whether growth too has a unit root: in that case the series would have to be differenced twice, that is it would be I(2).
+
+\textbf{Deterministic components.} The log-levels grow regularly over the whole training set (Lab.~1, Fig.~1): if they had no unit root they would be stationary around a linear trend. For the levels we therefore start from the model with constant and trend and check with a sequential procedure which terms are needed. The differences instead oscillate around a positive mean, with no tendency (on average 1.24\% per quarter for compensation, 0.89\% for the CPI, 0.55\% for productivity): we include only the constant and run a single test, because a trend in the differences would imply a quadratic growth of the log-levels, which the plots do not show.
+
+\textbf{Sequential procedure.} If a necessary deterministic trend is omitted, the ADF tends not to reject $H_0$ even when the series is stationary around the trend; if it is included when it is not needed, the test loses power. One therefore starts from the most general model and removes the terms that are not needed: (i) in the model with constant and trend, $\tau_3$ tests the null hypothesis $\gamma=0$ and, if it rejects it, the series is treated as stationary around the trend and the procedure stops; (ii) otherwise $\phi_3$ tests the joint hypothesis $\gamma=b=0$ (unit root without trend) and, if it does not reject it, the trend is removed; (iii) in the model with the constant alone, $\tau_2$ tests again $\gamma=0$ and $\phi_1$ the joint hypothesis $\gamma=a=0$ (unit root without drift). $\tau_3$ and $\phi_3$ come from the same estimate, as do $\tau_2$ and $\phi_1$; the $\phi$ are $F$-type statistics and lead to rejecting $H_0$ for large values.
+
+\textbf{Lags.} We choose $m$ with the Akaike information criterion (AIC) starting from $m_{\max}=8$, that is two years, the same maximum used for the VAR in Lab.~1; all the candidates are estimated on the same sample ($T=258$ in the levels, 257 in the differences). The criterion only proposes $m$; we then check that the residuals are approximately white noise, and this is why we prefer the AIC to the Bayesian criterion (BIC), which chooses fewer lags and, for compensation, leaves autocorrelation in the residuals (Sec.~2); with too few lags, moreover, the ADF rejects $H_0$ more often than the nominal level. In the differences the chosen lags are consistent with the previous labs: one for productivity, the minimum considered by the selection (\texttt{ur.df} starts from $m=1$), consistent with the random walk with drift of Lab.~4, for which $m=0$ would suffice; four for the CPI, described by an ARIMA(3,1,1); eight for compensation, whose growth followed an ARMA(1,1) with $\hat\phi=0.97$ and $\hat\theta=-0.82$: an AR coefficient so close to one indicates a very persistent growth (Sec.~2), and an AR approximates this structure only with many lags. For compensation the AIC chooses the maximum, $m=8$, both in the levels and in the differences: for this reason we check the conclusions up to 12 lags.
+
+\textbf{Critical values and diagnostics.} Under $H_0$ the statistics $\tau$ and $\phi$ do not have the usual $t$ and $F$ distributions: we use the Dickey--Fuller critical values and, for $\tau$, the MacKinnon p-values. These distributions hold only if the error of the auxiliary regression is white noise, that is if the lags of $\Delta z_t$ have absorbed the autocorrelation. We check this on the residuals with the Breusch--Godfrey Lagrange multiplier (LM) test at 4 lags, more suitable than the Ljung--Box when the lagged dependent variable is among the regressors, and with the Ljung--Box at 12 lags.
+
+\textbf{Results.} In the levels the null hypothesis of a unit root is not rejected for any series (Table~1, panel A). In the rest of the sequential procedure (panel B), $\phi_3$ does not reject at 5\% the hypothesis $\gamma=b=0$ for any series, so we remove the trend; in the model with the constant alone $\tau_2$ continues not to reject the unit root hypothesis, while $\phi_1$ rejects at 5\% the hypothesis $\gamma=a=0$ for all three series (for the CPI only just: 4.64 against 4.61). For compensation, however, the rejection holds with $m=8$, where the residuals are not approximately white noise (end of the section), while with $m=9$ and $m=12$, the only specifications with approximately WN residuals, $\phi_1$ is 3.92 and 3.65 and does not reject at 5\%: for this series the drift is supported mostly by the positive average growth, significantly different from zero in the ARIMAs of Lab.~4. Together with the failure to reject the unit root, this outcome is compatible with a drift ($a\neq0$), that is with integrated processes with drift, in line with the ARIMA$(p,1,q)$ with drift of Lab.~4. The drift generates the deterministic linear trend visible in the plots, to which the stochastic trend due to the accumulation of shocks is added. In the differences the ADF rejects at 1\% the unit root hypothesis for CPI and productivity: for these two series the log-levels are compatible with I(1) processes. For compensation it does not reject it (p-value 0.113), so we cannot exclude that it is I(2). We investigate this result in Sec.~2.
+
+\begin{table}[!t]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcrrrrrrlrl}
+\multicolumn{12}{l}{\textit{Panel A -- ADF and KPSS tests}}\\
+\toprule
+ & & & & \multicolumn{6}{c}{ADF ($H_0$: unit root)} & \multicolumn{2}{c}{KPSS ($H_0$: stationarity)} \\
+\cmidrule(lr){5-10}\cmidrule(lr){11-12}
+Series & Transformation & Model & $m$ & $\tau$ & CV 5\% & p-value & LM(4) & LB(12) & Outcome & $\eta$ & Outcome \\
+\midrule
+Compensation & log-level & c, t ($\tau_3$) & 8 & $-0.15$ & $-3.42$ & 0.994 & 0.004 & 0.38 & not rej. & 0.71 & rej. 1\% \\
+ & first diff. & c ($\tau_2$) & 8 & $-2.51$ & $-2.87$ & 0.113 & 0.055 & 0.51 & not rej. & 1.03 & rej. 1\% \\
+\addlinespace
+CPI & log-level & c, t ($\tau_3$) & 5 & $-1.29$ & $-3.42$ & 0.888 & 0.771 & 0.95 & not rej. & 0.52 & rej. 1\% \\
+ & first diff. & c ($\tau_2$) & 4 & $-3.62$ & $-2.87$ & 0.006 & 0.881 & 0.93 & rej. 1\% & 0.46 & rej. 10\% \\
+\addlinespace
+Productivity & log-level & c, t ($\tau_3$) & 2 & $-2.71$ & $-3.42$ & 0.232 & 0.562 & 0.80 & not rej. & 0.57 & rej. 1\% \\
+ & first diff. & c ($\tau_2$) & 1 & $-9.98$ & $-2.87$ & $<$0.001 & 0.315 & 0.78 & rej. 1\% & 0.25 & not rej. \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{lrrrrrrr}
+\multicolumn{8}{l}{\textit{Panel B -- Sequential procedure on the log-levels}}\\
+\toprule
+ & \multicolumn{3}{c}{(i)--(ii) Constant and trend} & \multicolumn{4}{c}{(iii) Constant only} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+Series & $m$ & \multicolumn{1}{c}{$\tau_3$} & \multicolumn{1}{c}{$\phi_3$} & $m$ & \multicolumn{1}{c}{$\tau_2$} & p-value & \multicolumn{1}{c}{$\phi_1$} \\
+ & & $\gamma=0$ & $\gamma=b=0$ & & $\gamma=0$ & & $\gamma=a=0$ \\
+\midrule
+Compensation & 8 & $-0.15$ & 1.31 & 8 & $-1.62$ & 0.469 & 5.07 \\
+CPI & 5 & $-1.29$ & 0.96 & 5 & $-0.73$ & 0.836 & 4.64 \\
+Productivity & 2 & $-2.71$ & 4.42 & 2 & $-1.47$ & 0.548 & 23.42 \\
+\addlinespace
+CV 5\% & & $-3.42$ & 6.30 & & $-2.87$ & & 4.61 \\
+\bottomrule
+\end{tabular}
+\caption{Unit root tests on the training set; $m$ chosen by the AIC ($m_{\max}=8$). \textit{Panel A}: the six ADF tests and the Kwiatkowski--Phillips--Schmidt--Shin (KPSS) test. Model: c = constant, t = trend; in the log-levels it is the first step of the sequential procedure ($\tau_3$), while the adopted specification, with the constant alone, is in panel B and leads to the same conclusion; in the differences it is the only test ($\tau_2$). CV 5\%: Dickey--Fuller critical value; MacKinnon p-value; LM(4) and LB(12): p-values of the Breusch--Godfrey and Ljung--Box tests on the residuals of the auxiliary regression. KPSS: statistic $\eta$ with a Bartlett window of 5 lags, $H_0$ is stationarity around a trend in the levels (CV 5\% 0.146) and around a mean in the differences (CV 5\% 0.463). The outcome indicates the lowest level among 1, 5 and 10\% at which $H_0$ is rejected. \textit{Panel B}: sequential procedure on the log-levels, with the null hypothesis under each statistic; for all three series the adopted specification is the one with the constant alone; the $\tau$ reject if smaller than the critical value, the $\phi$ if larger.}
+\end{table}
+
+For CPI and productivity the LM and Ljung--Box tests do not reject the hypothesis of no residual autocorrelation (Table~1, panel A). For compensation, instead, the LM test rejects it in the levels (p-value 0.004); in the differences it rejects it at 10\% but not at 5\% (p-value 0.055). The Ljung--Box does not reject it in either case. In the model with the constant alone, adopted for the levels by the sequential procedure, the conclusions do not change: the LM test rejects the hypothesis of no autocorrelation for compensation (p-value 0.004) and does not reject it for CPI and productivity (p-value 0.716 and 0.472); the Ljung--Box does not reject it for any series (p-value 0.382, 0.947 and 0.756). This is the same residual dependence of compensation already observed in Labs.~2 and 4: for this series the ADF regression may not be correctly specified, the Dickey--Fuller critical values may approximate the distribution of the statistic badly and the test is therefore less reliable. In the levels the conclusion does not depend on the number of lags: for $m$ from 1 to 12, $\tau_3$ stays between $-0.91$ and 1.64, always greater than the critical value at 5\%, even with $m=9$ and $m=12$, the only specifications in which neither the LM test nor the Ljung--Box rejects at 5\% the hypothesis of no autocorrelation.
+
+\section*{2. Order of integration}
+
+Failing to reject the unit root in the levels does not prove that a series is I(1): the ADF has little power against stationary alternatives with a root close to one. We therefore add the Kwiatkowski--Phillips--Schmidt--Shin test (KPSS; Table~1, last columns), which inverts the hypotheses: $H_0$ is stationarity.
+\begin{itemize}
+\item \textit{Productivity}: ADF and KPSS give concordant indications. The unit root is not rejected in the levels and is rejected in the differences ($\tau=-9.98$); the KPSS rejects stationarity around the trend of the levels, but not that of the differences. The results are therefore compatible with an I(1) series.
+\item \textit{CPI}: the ADF rejects the unit root in the differences at 1\%; the KPSS on the differences rejects stationarity at 10\% but not at 5\% ($\eta=0.46$ against 0.463) and does not reject it with a longer window, of 15 lags ($\eta=0.25$). We consider it I(1), with a very persistent inflation, as already in Lab.~1.
+\item \textit{Compensation}: it is the series with ambiguous results, and we investigate it below.
+\end{itemize}
+
+\textbf{Compensation in the differences.} The outcome of the ADF depends on the number of lags: it rejects the unit root at 5\% for every $m$ from 1 to 7 and does not reject it for $m$ from 8 to 12. The BIC would choose $m=3$ and the ADF would reject at 1\% the unit root hypothesis ($\tau=-3.79$), but with this specification the Ljung--Box rejects the hypothesis of no residual autocorrelation (p-value 0.009). The general-to-specific procedure starts from $m_{\max}$ and removes one lag at a time, starting from the last, until the coefficient of the last remaining lag is significantly different from zero at 5\%; it thus chooses $m=6$: the ADF rejects the unit root at 5\% (p-value 0.048), but the LM test rejects the hypothesis of no residual autocorrelation (p-value 0.005).
+
+More generally, the only specifications in which neither the LM test nor the Ljung--Box rejects the absence of autocorrelation are those with $m$ equal to 8, 11 and 12, in which the ADF does not reject the unit root; for every $m$ from 1 to 7 at least one of the two rejects the hypothesis of no autocorrelation. The KPSS, finally, rejects the stationarity of $\Delta$\textit{comp} at 1\% ($\eta=1.03$) and, with the long window, at 5\% ($\eta=0.53$). Taken alone, these results would leave open the hypothesis that compensation is I(2). Two elements are instead coherent with the I(1) hypothesis.
+\begin{itemize}
+\item The growth of nominal compensation is the sum of the growth of real compensation and inflation: $\Delta\textit{comp}=\Delta(\textit{comp}-\textit{cpi})+\Delta\textit{cpi}$. For both components the ADF rejects the unit root at 1\% ($\tau=-4.27$ for real compensation, with $m=7$ chosen by the AIC; $-3.62$ for inflation). For real compensation, moreover, it rejects it at 5\% with any $m$ from 1 to 12 ($\tau$ never rises above $-3.25$). If the two components were jointly stationary, their sum would be too. The argument is however indirect: for these components too the KPSS rejects stationarity (for real compensation, next point; for inflation at 10\%, point on the CPI).
+\item The average growth has not remained constant: 1.19\% per quarter in the '60s, 1.97\% in the '70s, 0.97\% in the '90s. Shifts of the mean can make a series look integrated that, apart from these jumps, is stationary: the ADF loses power and the KPSS tends to reject stationarity. The results on real compensation are compatible with this explanation: the ADF rejects the unit root, but the KPSS also rejects stationarity ($\eta=1.23$). The Zivot--Andrews test tests the null hypothesis of a unit root against the alternative of stationarity around a trend with a jump in the level at a date estimated from the data (here 1965Q3, before the 1973--1982 regime): with this test the unit root in $\Delta$\textit{comp} is rejected at 10\% but not at 5\% with $m=8$ ($-4.62$ against $-4.58$ and $-4.80$) and at 5\% with $m=6$ ($-4.91$ against $-4.80$); the second result must however be read with caution, because with $m=6$ the LM test rejects the hypothesis of no autocorrelation in the ADF regression (p-value 0.005). The test also allows only one break, while the means by decade indicate several shifts: we use it as a check, not as proof.
+\end{itemize}
+
+\textbf{Conclusion on compensation.} The ambiguous results are therefore: the ADF on the whole sample does not reject the unit root hypothesis in $\Delta$\textit{comp} with $m$ from 8 to 12, the specifications with fewer lags leave autocorrelation in the residuals and the KPSS rejects the stationarity hypothesis of $\Delta$\textit{comp} and of real compensation (of inflation at 10\% but not at 5\%). Despite these ambiguities, we do not difference the series again: the ACF, already examined in Lab.~1, is not in favour of a further differencing. That of $\Delta$\textit{comp} is moderate (at most 0.38), although it decays slowly (still 0.21 at 20 quarters), while that of $\Delta^2$\textit{comp} is $-0.58$ at the first lag, more negative than $-0.5$, the typical threshold of a series differenced once too many. The ambiguities could depend, at least in part, on a regime change between the '70s and '80s (oil shocks of 1973 and 1979, then Volcker's disinflation): the average growth of compensation goes from 1.29\% per quarter in 1947--1972 to 2.13\% in 1973--1982 and falls to 0.90\% from 1983. Outside that period the ADF rejects the unit root in $\Delta$\textit{comp} at 1\% before 1973 (p-value 0.007; the LM and Ljung--Box tests do not reject the hypothesis of no autocorrelation, p-values 0.503 and 0.961) and from 1983 at 10\% but not at 5\% (p-value 0.067; the LM test rejects the absence of autocorrelation, p-value 0.040). On the whole sample, removing with a dummy the shift of the mean in 1973--1982, one obtains $\tau=-3.69$, below the ordinary critical value at 1\% ($-3.44$); the result is only indicative, because with the dummy the critical values are more negative, and the KPSS still rejects the stationarity of the deviations. As a check we repeated the ADF on $\Delta$\textit{comp} also with constant and trend: the unit root is not rejected (p-value 0.150) and $\phi_3$ does not reject the joint hypothesis of unit root and no trend ($\phi_3=4.53$ against 6.30 at 5\%), so the outcome does not depend on the omission of the trend. Overall, we treat compensation as I(1), as agreed with the instructor.
+
+\section*{3. Long-run relation}
+
+We choose nominal compensation as the dependent variable. The research question asks whether real compensation follows productivity: in the relation
+\[
+\textit{comp}_t=\phi_0+\phi_1\,\textit{cpi}_t+\phi_2\,\textit{prod}_t+u_t
+\]
+the hypothesis that real compensation grows one to one with productivity corresponds to $\phi_1=\phi_2=1$. Read this way, it is a wage-setting rule: nominal compensation adjusts to prices and productivity. The estimate by ordinary least squares (OLS) on the training set, with the $R^2$ index and the Durbin--Watson (DW) statistic, is
+\[
+\widehat{\textit{comp}}_t=-3.35+0.84\,\textit{cpi}_t+0.90\,\textit{prod}_t,\qquad R^2=0.997,\quad \mathrm{DW}=0.032.
+\]
+If the series were cointegrated, a price level 1\% higher would be associated in the long run with a compensation 0.84\% higher, and a productivity 1\% higher with a compensation 0.90\% higher: both point estimates are below one. The constant depends only on the base of the indices (2017 = 100). We do not report standard errors: with I(1) series, cointegrated or not, the $t$ statistics do not have the usual distribution, and we therefore cannot test whether the two elasticities differ from one (limit (iv), Sec.~5).
+
+\textbf{Risk of spurious regression.} An $R^2$ this high is not very informative: the three series grow throughout the sample, and a regression among series with trends tends to fit well even without a long-run link. A first sign of spurious regression is the Durbin--Watson, 0.032, much lower than the $R^2$ (Granger and Newbold's rule of thumb). The residuals (Fig.~1, first panel) stay far from zero for long periods: they are negative until the mid '50s, close to zero in the '60s, positive until the end of the '90s (maximum 8.7\% in 1982Q1) and then fall to $-12.8$\% in 2011Q4. The ACF starts at 0.97 and at 20 quarters is still 0.52, a pattern compatible with a unit root.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure_en/fig1_residui.pdf}
+\caption{Residuals of the three long-run regressions on the training set; in the titles, \texttt{comp \~{} cpi + prod} denotes the regression of \textit{comp} on \textit{cpi} and \textit{prod}. Top: residuals $\times100$, that is approximately the percentage gap from the estimated relation; bottom: ACF up to 20 quarters, with bands $\pm1.96/\sqrt{T}$, which hold for white noise and serve here only as a reference.}
+\end{figure}
+
+\section*{4. The Engle--Granger procedure}
+
+If the three series are cointegrated with vector $(1,-\phi_1,-\phi_2)$, $u_t$ is stationary; otherwise every linear combination, hence $u_t$ too, is I(1). We therefore apply the ADF to the residuals $\hat u_t$, without constant or trend because the OLS residuals have zero mean by construction, with $m$ chosen by the AIC up to 8. $H_0$ is the absence of cointegration. The critical values are not those of the ordinary ADF: OLS chooses the combination with the smallest variance and makes the residuals look more stationary than they are. We use those of MacKinnon: $-4.443$, $-3.828$ and $-3.515$ at 1, 5 and 10\%. With compensation as dependent variable the AIC chooses $m=2$ and the statistic is $-0.64$, much greater even than the critical value at 10\% ($-3.515$). On the residuals of the auxiliary regression the LM and Ljung--Box tests do not reject the hypothesis of no autocorrelation (Table~2), and the result does not depend on the lags: for $m$ from 0 to 8, in all three normalizations, the statistic never falls below $-1.50$. We therefore do not reject the hypothesis of no cointegration.
+
+\section*{5. Other normalizations and interpretation}
+
+With the CPI or productivity as dependent variables the conclusion does not change: $\tau$ is $-1.11$ and $-0.37$ (Table~2). The coefficients, instead, change a lot. Rewriting the three relations with respect to compensation, the coefficient of the CPI goes from 0.70 to 0.92 and that of productivity from 0.75 to 1.19. With a cointegrating relation OLS would be superconsistent and the three normalizations would estimate almost the same vector; here each regression finds a different combination of three trends, a result coherent with the absence of a stable relation. Since in no normalization the residuals turn out stationary, the estimated coefficients do not describe an equilibrium relation and we do not interpret them in economic terms.
+
+\begin{table}[!t]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrrrrl}
+\toprule
+ & & & & \multicolumn{2}{c}{On \textit{comp}} & \multicolumn{5}{c}{ADF on the residuals} \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-11}
+Dependent & Estimated relation (OLS) & $R^2$ & DW & cpi & prod & $m$ & $\tau$ & LM(4) & LB(12) & Outcome \\
+\midrule
+Compensation & comp $=-3.35+0.84$ cpi $+0.90$ prod & 0.997 & 0.032 & 0.84 & 0.90 & 2 & $-0.64$ & 0.67 & 0.23 & not rej. \\
+CPI & cpi $=3.29+1.09$ comp $-0.82$ prod & 0.994 & 0.025 & 0.92 & 0.75 & 7 & $-1.11$ & 0.58 & 0.98 & not rej. \\
+Productivity & prod $=3.35+0.84$ comp $-0.59$ cpi & 0.983 & 0.034 & 0.70 & 1.19 & 2 & $-0.37$ & 0.36 & 0.55 & not rej. \\
+\midrule
+\multicolumn{6}{l}{Imposed vector $(1,-1,-1)$: comp $-$ cpi $-$ prod, ADF with constant} & 1 & 1.96 & 0.63 & 0.18 & not rej. \\
+\bottomrule
+\end{tabular}
+\caption{Long-run relations estimated with OLS on the log-levels and Engle--Granger tests, training set. On comp: coefficients of cpi and prod when the relation is rewritten as comp $=a+b$ cpi $+\,c$ prod. ADF on the residuals without constant or trend, $m$ chosen by the AIC; MacKinnon critical values $-4.443$ (1\%), $-3.828$ (5\%), $-3.515$ (10\%). Last row: vector fixed a priori, ADF with constant and ordinary critical values (5\%: $-2.87$).}
+\end{table}
+
+\textbf{The vector $(1,-1,-1)$.} The research question suggests a precise combination: comp $-$ cpi $-$ prod, that is the log of real compensation minus the log of productivity. With the vector fixed a priori the ordinary ADF critical values are used. We include only the constant: a trend in the combination would mean that the gap between real compensation and productivity widens at a constant pace, the opposite of the hypothesis to be tested. The test gives $\tau=1.96$, a positive statistic, far from the rejection region: we do not reject the unit root hypothesis in the combination. The combination reaches its maximum in 1960Q4 and its minimum in 2011Q4. Between these two dates, chosen precisely because they delimit the largest fall of the combination, compensation deflated with the CPI grows by about 51 log points (100 times the difference of the logs) and productivity by 111: in this phase real compensation therefore grows much less than productivity. The possible causes are at least two, and with these three series we cannot separate them: the CPI measures consumer prices, not those of the output of the \textit{nonfarm business} sector, and may have grown more; the share of income going to labour may have fallen. Since we find no evidence of cointegration, the residuals of Fig.~1 cannot be read as deviations from an equilibrium: they only indicate the phases in which compensation was higher (from the '70s to the end of the '90s) or lower (after 2000) than what the average relation estimated on the sample would say.
+
+\textbf{Limits of the Engle--Granger procedure with three variables.} (i) It finds at most one relation, while with three variables the rank can reach 2; if there were two relations, OLS would estimate an arbitrary combination of them. (ii) The result depends on the normalization, which presupposes that the dependent variable truly enters the relation. (iii) The procedure is in two steps: the test on the residuals inherits the estimation error of the first step, and the critical values depend on the number of variables, the deterministic terms and the sample size (those of the assignment are for 100 observations, while our regression uses 267; with statistics so far from the critical values it is unlikely that the conclusion changes). (iv) The OLS estimates of the long-run coefficients are biased in finite samples and the $t$ tests are not valid, so we cannot test hypotheses such as $\phi_1=\phi_2=1$. (v) The test has little power if the relation changes in the sample, for instance with a gradual reduction of the labour share, and, as we specified it (no trend in the long-run regression), it does not consider relations with a deterministic trend. (vi) The procedure presupposes that the three series are I(1): if compensation were I(2) (Sec.~2), the Engle--Granger test would not be adequate. The Johansen method, in Lab.~6, estimates the rank on the whole system and addresses limits (i) and (ii).
+
+\section*{6. Conclusions}
+\begin{itemize}
+\item For productivity and CPI the tests are consistent with the I(1) hypothesis. For compensation the tests on the differences give ambiguous results (Sec.~2), which may depend at least in part on the regime change between the '70s and '80s; since the ACF of the second difference is not in favour of a further differencing, we treat it as I(1), as agreed with the instructor.
+\item The Engle--Granger procedure finds no evidence of cointegration in any of the three normalizations, and even for the vector $(1,-1,-1)$ we do not reject the unit root: in the training set we find no evidence of a long-run relation between real compensation and productivity. Failing to reject does not prove that the relation does not exist: the test has little power, in particular if the relation changes in the sample (limit (v)).
+\item If the Johansen test too will indicate $r=0$, in Lab.~6 we will keep the VAR in differences used so far, verifying its stability: without cointegration there is no long-run equilibrium to impose on the model.
+\end{itemize}
+\textbf{Reproducibility.} The script \texttt{lab5/lab5\_cointegrazione.R} reads the data, rebuilds the training/test split of Lab.~4 and generates figure, tables and numbers of the text (\texttt{lab5/tabelle/numeri.tex}); the results are saved in \texttt{oggetti/lab5\_risultati.rds} for Lab.~6.

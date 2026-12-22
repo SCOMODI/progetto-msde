@@ -1,0 +1,31 @@
+\begin{tabular}{lrrrlrrl}
+\toprule
+\multicolumn{8}{l}{\textit{A. Test di Johansen, $k=5$, costante non ristretta}} \\
+ & & \multicolumn{3}{c}{Traccia} & \multicolumn{3}{c}{Massimo autovalore} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+$H_0$ & $\hat\lambda$ & stat. & VC 5\% & esito & stat. & VC 5\% & esito \\
+\midrule
+$r=0$ & 0.082 & 35.06 & 31.52 & rif. & 22.28 & 21.07 & rif. \\
+$r\le 1$ & 0.044 & 12.78 & 17.95 & non rif. & 11.71 & 14.90 & non rif. \\
+$r\le 2$ & 0.004 & 1.08 & 8.18 & non rif. & 1.08 & 8.18 & non rif. \\
+\bottomrule
+\end{tabular}
+
+\vspace{2mm}
+
+\begin{tabular}{crrccrrr}
+\toprule
+\multicolumn{8}{l}{\textit{B. Sensibilit\`a all'ordine $k$ (VECM con $r=1$ per la diagnostica)}} \\
+ & \multicolumn{2}{c}{Stat. per $r=0$} & \multicolumn{2}{c}{Rango al 5\%} & \multicolumn{3}{c}{p-value dei test sui residui} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+$k$ & traccia & max aut. & traccia & max aut. & PT(12) & ES(4) & LB(12) comp \\
+\midrule
+2 & 38.6 & 26.6 & 1 & 1 & 0.007 & $<$0.001 & 0.022 \\
+3 & 36.2 & 23.8 & 1 & 1 & 0.002 & 0.002 & 0.004 \\
+4 & 36.4 & 20.9 & 1 & 0 & 0.022 & 0.010 & 0.029 \\
+\textbf{5} & 35.1 & 22.3 & 1 & 1 & 0.049 & 0.044 & 0.118 \\
+6 & 33.1 & 20.1 & 1 & 0 & 0.029 & 0.056 & 0.117 \\
+7 & 33.4 & 21.3 & 1 & 1 & 0.033 & 0.007 & 0.101 \\
+8 & 19.6 & 12.6 & 0 & 0 & 0.223 & 0.248 & 0.439 \\
+\bottomrule
+\end{tabular}

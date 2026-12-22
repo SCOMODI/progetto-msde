@@ -1,0 +1,19 @@
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Tutte le origini ($n=41$)} & \multicolumn{3}{c}{Senza COVID} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Orizzonte & Modello & comp & cpi & prod & comp & cpi & prod \\
+\midrule
+$h=1$ & VECM & 1.177 & 0.499 & \textbf{0.894} & 0.760 & 0.430 & \textbf{0.647} \\
+ & VAR & 1.151 & \textbf{0.498} & 0.895 & 0.750 & \textbf{0.423} & 0.652 \\
+ & ARIMA & \textbf{1.149} & 0.512 & 0.934 & \textbf{0.745} & 0.427 & 0.659 \\
+\addlinespace
+$h=4$ & VECM & 2.096 & \textbf{1.577} & \textbf{1.974} & 1.453 & \textbf{1.563} & \textbf{1.616} \\
+ & VAR & \textbf{2.061} & 1.614 & 2.048 & 1.462 & 1.639 & 1.746 \\
+ & ARIMA & 2.079 & 1.834 & 2.015 & \textbf{1.259} & 1.702 & 1.668 \\
+\addlinespace
+$h=8$ & VECM & 3.154 & \textbf{2.626} & \textbf{2.812} & 2.376 & \textbf{2.720} & \textbf{2.544} \\
+ & VAR & \textbf{3.003} & 2.956 & 3.047 & 2.313 & 2.988 & 2.901 \\
+ & ARIMA & 3.172 & 3.612 & 2.831 & \textbf{1.913} & 3.285 & 2.549 \\
+\bottomrule
+\end{tabular}

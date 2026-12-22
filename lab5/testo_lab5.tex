@@ -1,0 +1,141 @@
+% Corpo del Laboratorio 5.
+
+In questo laboratorio verifichiamo l'ordine di integrazione delle tre serie e se fra i loro livelli esiste una relazione di equilibrio di lungo periodo. Lavoriamo sui logaritmi (log-livelli) di compenso orario nominale (\textit{comp}), CPI (\textit{cpi}) e produttivit\`a oraria (\textit{prod}) e sulle loro differenze prime. Tutte le analisi usano solo l'insieme di training del Lab.~4, 1947Q1--2013Q3 (267 trimestri); l'insieme di test non viene utilizzato.
+
+\section*{1. Test ADF}
+
+Per ogni serie $z_t$, cio\`e un log-livello o la sua differenza prima, applichiamo il test di Dickey--Fuller aumentato (ADF): stimiamo con \texttt{ur.df} (pacchetto \texttt{urca}) la regressione ausiliaria
+\[
+\Delta z_t = a + b\,t + \gamma\, z_{t-1} + \sum_{j=1}^{m} \delta_j\, \Delta z_{t-j} + v_t
+\]
+e verifichiamo l'ipotesi nulla di radice unitaria, $H_0\colon \gamma=0$, contro l'alternativa di stazionariet\`a, $H_1\colon \gamma<0$, con la statistica $t$ di $\gamma$, indicata con $\tau$. Applicato alle differenze prime, lo stesso test verifica se anche la crescita ha una radice unitaria: in quel caso la serie andrebbe differenziata due volte, cio\`e sarebbe I(2).
+
+\textbf{Componenti deterministiche.} I log-livelli crescono in modo regolare in tutto l'insieme di training (Lab.~1, Fig.~1): se non avessero una radice unitaria sarebbero stazionari attorno a un trend lineare. Nei livelli partiamo quindi dal modello con costante e trend e verifichiamo con una procedura sequenziale quali termini servono. Le differenze oscillano invece attorno a una media positiva, senza una tendenza (in media 1.24\% al trimestre per il compenso, 0.89\% per il CPI, 0.55\% per la produttivit\`a): includiamo solo la costante e facciamo un unico test, perch\'e un trend nelle differenze implicherebbe una crescita quadratica dei log-livelli, che i grafici non mostrano.
+
+\textbf{Procedura sequenziale.} Se si omette un trend deterministico necessario, l'ADF tende a non rifiutare $H_0$ anche quando la serie \`e stazionaria attorno al trend; se lo si include senza che serva, il test perde potenza. Si parte quindi dal modello pi\`u generale e si tolgono i termini che non servono: (i) nel modello con costante e trend, $\tau_3$ verifica l'ipotesi nulla $\gamma=0$ e, se la rifiuta, la serie si tratta come stazionaria attorno al trend e la procedura si ferma; (ii) altrimenti $\phi_3$ verifica l'ipotesi congiunta $\gamma=b=0$ (radice unitaria senza trend) e, se non la rifiuta, il trend si toglie; (iii) nel modello con la sola costante, $\tau_2$ verifica di nuovo $\gamma=0$ e $\phi_1$ l'ipotesi congiunta $\gamma=a=0$ (radice unitaria senza drift). $\tau_3$ e $\phi_3$ provengono dalla stessa stima, cos\`i come $\tau_2$ e $\phi_1$; le $\phi$ sono statistiche di tipo $F$ e portano a rifiutare $H_0$ per valori grandi.
+
+\textbf{Ritardi.} Scegliamo $m$ con il criterio di informazione di Akaike (AIC) partendo da $m_{\max}=8$, cio\`e due anni, lo stesso massimo usato per il VAR nel Lab.~1; tutti i candidati sono stimati sullo stesso campione ($T=258$ nei livelli, 257 nelle differenze). Il criterio propone solo $m$; controlliamo poi che i residui siano approssimativamente un rumore bianco, ed \`e per questo che preferiamo l'AIC al criterio bayesiano (BIC), che sceglie meno ritardi e, per il compenso, lascia autocorrelazione nei residui (Sez.~2); con troppo pochi ritardi, inoltre, l'ADF rifiuta $H_0$ pi\`u spesso del livello nominale. Nelle differenze i ritardi scelti sono coerenti con i laboratori precedenti: uno per la produttivit\`a, il minimo considerato dalla selezione (\texttt{ur.df} parte da $m=1$), coerente con il random walk con drift del Lab.~4, per cui basterebbe $m=0$; quattro per il CPI, descritto da un ARIMA(3,1,1); otto per il compenso, la cui crescita seguiva un ARMA(1,1) con $\hat\phi=0.97$ e $\hat\theta=-0.82$: un coefficiente AR cos\`i vicino a uno indica una crescita molto persistente (Sez.~2), e un AR approssima questa struttura solo con molti ritardi. Per il compenso l'AIC sceglie il massimo, $m=8$, sia nei livelli sia nelle differenze: per questo verifichiamo le conclusioni fino a 12 ritardi.
+
+\textbf{Valori critici e diagnostica.} Sotto $H_0$ le statistiche $\tau$ e $\phi$ non hanno le distribuzioni $t$ e $F$ usuali: usiamo i valori critici di Dickey--Fuller e, per $\tau$, i p-value di MacKinnon. Queste distribuzioni valgono solo se l'errore della regressione ausiliaria \`e un rumore bianco, cio\`e se i ritardi di $\Delta z_t$ hanno assorbito l'autocorrelazione. Lo verifichiamo sui residui con il test dei moltiplicatori di Lagrange (LM) di Breusch--Godfrey a 4 ritardi, pi\`u adatto del Ljung--Box quando fra i regressori c'\`e la variabile dipendente ritardata, e con il Ljung--Box a 12 ritardi.
+
+\textbf{Risultati.} Nei livelli l'ipotesi nulla di radice unitaria non \`e rifiutata per nessuna serie (Tab.~1, pannello A). Nel resto della procedura sequenziale (pannello B), $\phi_3$ non rifiuta al 5\% l'ipotesi $\gamma=b=0$ per nessuna serie, quindi togliamo il trend; nel modello con la sola costante $\tau_2$ continua a non rifiutare l'ipotesi di radice unitaria, mentre $\phi_1$ rifiuta al 5\% l'ipotesi $\gamma=a=0$ per tutte e tre le serie (per il CPI di poco: 4.64 contro 4.61). Per il compenso, per\`o, il rifiuto vale con $m=8$, dove i residui non sono approssimativamente un rumore bianco (fine della sezione), mentre con $m=9$ e $m=12$, le sole specificazioni con residui approssimativamente WN, $\phi_1$ vale 3.92 e 3.65 e non rifiuta al 5\%: per questa serie il drift \`e sostenuto soprattutto dalla crescita media positiva, significativamente diversa da zero negli ARIMA del Lab.~4. Insieme al mancato rifiuto della radice unitaria, questo esito \`e compatibile con un drift ($a\neq0$), cio\`e con processi integrati con drift, in linea con gli ARIMA$(p,1,q)$ con drift del Lab.~4. Il drift genera il trend lineare deterministico visibile nei grafici, a cui si somma il trend stocastico dovuto all'accumularsi degli shock. Nelle differenze l'ADF rifiuta all'1\% l'ipotesi di radice unitaria per CPI e produttivit\`a: per queste due serie i log-livelli sono compatibili con processi I(1). Per il compenso non la rifiuta (p-value 0.113), quindi non possiamo escludere che sia I(2). Approfondiamo questo risultato nella Sez.~2.
+
+\begin{table}[!t]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcrrrrrrlrl}
+\multicolumn{12}{l}{\textit{Pannello A -- Test ADF e KPSS}}\\
+\toprule
+ & & & & \multicolumn{6}{c}{ADF ($H_0$: radice unitaria)} & \multicolumn{2}{c}{KPSS ($H_0$: stazionariet\`a)} \\
+\cmidrule(lr){5-10}\cmidrule(lr){11-12}
+Serie & Trasformazione & Modello & $m$ & $\tau$ & VC 5\% & p-value & LM(4) & LB(12) & Esito & $\eta$ & Esito \\
+\midrule
+Compenso & log-livello & c, t ($\tau_3$) & 8 & $-0.15$ & $-3.42$ & 0.994 & 0.004 & 0.38 & non rif. & 0.71 & rif. 1\% \\
+ & diff. prima & c ($\tau_2$) & 8 & $-2.51$ & $-2.87$ & 0.113 & 0.055 & 0.51 & non rif. & 1.03 & rif. 1\% \\
+\addlinespace
+CPI & log-livello & c, t ($\tau_3$) & 5 & $-1.29$ & $-3.42$ & 0.888 & 0.771 & 0.95 & non rif. & 0.52 & rif. 1\% \\
+ & diff. prima & c ($\tau_2$) & 4 & $-3.62$ & $-2.87$ & 0.006 & 0.881 & 0.93 & rif. 1\% & 0.46 & rif. 10\% \\
+\addlinespace
+Produttivit\`a & log-livello & c, t ($\tau_3$) & 2 & $-2.71$ & $-3.42$ & 0.232 & 0.562 & 0.80 & non rif. & 0.57 & rif. 1\% \\
+ & diff. prima & c ($\tau_2$) & 1 & $-9.98$ & $-2.87$ & $<$0.001 & 0.315 & 0.78 & rif. 1\% & 0.25 & non rif. \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{lrrrrrrr}
+\multicolumn{8}{l}{\textit{Pannello B -- Procedura sequenziale sui log-livelli}}\\
+\toprule
+ & \multicolumn{3}{c}{(i)--(ii) Costante e trend} & \multicolumn{4}{c}{(iii) Solo costante} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+Serie & $m$ & \multicolumn{1}{c}{$\tau_3$} & \multicolumn{1}{c}{$\phi_3$} & $m$ & \multicolumn{1}{c}{$\tau_2$} & p-value & \multicolumn{1}{c}{$\phi_1$} \\
+ & & $\gamma=0$ & $\gamma=b=0$ & & $\gamma=0$ & & $\gamma=a=0$ \\
+\midrule
+Compenso & 8 & $-0.15$ & 1.31 & 8 & $-1.62$ & 0.469 & 5.07 \\
+CPI & 5 & $-1.29$ & 0.96 & 5 & $-0.73$ & 0.836 & 4.64 \\
+Produttivit\`a & 2 & $-2.71$ & 4.42 & 2 & $-1.47$ & 0.548 & 23.42 \\
+\addlinespace
+VC 5\% & & $-3.42$ & 6.30 & & $-2.87$ & & 4.61 \\
+\bottomrule
+\end{tabular}
+\caption{Test di radice unitaria sull'insieme di training; $m$ scelto dall'AIC ($m_{\max}=8$). \textit{Pannello A}: i sei test ADF e il test di Kwiatkowski--Phillips--Schmidt--Shin (KPSS). Modello: c = costante, t = trend; nei log-livelli \`e il primo passo della procedura sequenziale ($\tau_3$), mentre la specificazione adottata, con la sola costante, \`e nel pannello B e porta alla stessa conclusione; nelle differenze \`e l'unico test ($\tau_2$). VC 5\%: valore critico di Dickey--Fuller; p-value di MacKinnon; LM(4) e LB(12): p-value dei test di Breusch--Godfrey e Ljung--Box sui residui della regressione ausiliaria. KPSS: statistica $\eta$ con finestra di Bartlett di 5 ritardi, $H_0$ \`e la stazionariet\`a attorno a un trend nei livelli (VC 5\% 0.146) e attorno a una media nelle differenze (VC 5\% 0.463). L'esito indica il livello pi\`u basso fra 1, 5 e 10\% a cui si rifiuta $H_0$. \textit{Pannello B}: procedura sequenziale sui log-livelli, con l'ipotesi nulla sotto ogni statistica; per tutte e tre le serie la specificazione adottata \`e quella con la sola costante; le $\tau$ rifiutano se minori del valore critico, le $\phi$ se maggiori.}
+\end{table}
+
+Per CPI e produttivit\`a i test LM e Ljung--Box non rifiutano l'ipotesi di assenza di autocorrelazione dei residui (Tab.~1, pannello A). Per il compenso, invece, il test LM la rifiuta nei livelli (p-value 0.004); nelle differenze la rifiuta al 10\% ma non al 5\% (p-value 0.055). Il Ljung--Box non la rifiuta in nessuno dei due casi. Nel modello con la sola costante, adottato per i livelli dalla procedura sequenziale, le conclusioni non cambiano: il test LM rifiuta l'ipotesi di assenza di autocorrelazione per il compenso (p-value 0.004) e non la rifiuta per CPI e produttivit\`a (p-value 0.716 e 0.472); il Ljung--Box non la rifiuta per nessuna serie (p-value 0.382, 0.947 e 0.756). \`E la stessa dipendenza residua del compenso gi\`a osservata nei Lab.~2 e 4: per questa serie la regressione ADF potrebbe non essere correttamente specificata, i valori critici di Dickey--Fuller possono approssimare male la distribuzione della statistica e il test \`e quindi meno affidabile. Nei livelli la conclusione non dipende dal numero di ritardi: per $m$ da 1 a 12, $\tau_3$ resta fra $-0.91$ e 1.64, sempre maggiore del valore critico al 5\%, anche con $m=9$ e $m=12$, le sole specificazioni in cui n\'e il test LM n\'e il Ljung--Box rifiutano al 5\% l'ipotesi di assenza di autocorrelazione.
+
+\section*{2. Ordine di integrazione}
+
+Il mancato rifiuto della radice unitaria nei livelli non dimostra che una serie sia I(1): l'ADF ha poca potenza contro alternative stazionarie con radice vicina a uno. Affianchiamo quindi il test di Kwiatkowski--Phillips--Schmidt--Shin (KPSS; Tab.~1, ultime colonne), che inverte le ipotesi: $H_0$ \`e la stazionariet\`a.
+\begin{itemize}
+\item \textit{Produttivit\`a}: ADF e KPSS danno indicazioni concordi. La radice unitaria non \`e rifiutata nei livelli ed \`e rifiutata nelle differenze ($\tau=-9.98$); il KPSS rifiuta la stazionariet\`a attorno al trend dei livelli, ma non quella delle differenze. I risultati sono quindi compatibili con una serie I(1).
+\item \textit{CPI}: l'ADF rifiuta la radice unitaria nelle differenze all'1\%; il KPSS sulle differenze rifiuta la stazionariet\`a al 10\% ma non al 5\% ($\eta=0.46$ contro 0.463) e non la rifiuta con una finestra pi\`u lunga, di 15 ritardi ($\eta=0.25$). Lo consideriamo I(1), con un'inflazione molto persistente, come gi\`a nel Lab.~1.
+\item \textit{Compenso}: \`e la serie con risultati ambigui, e la approfondiamo qui sotto.
+\end{itemize}
+
+\textbf{Il compenso nelle differenze.} L'esito dell'ADF dipende dal numero di ritardi: rifiuta la radice unitaria al 5\% per ogni $m$ da 1 a 7 e non la rifiuta per $m$ da 8 a 12. Il BIC sceglierebbe $m=3$ e l'ADF rifiuterebbe all'1\% l'ipotesi di radice unitaria ($\tau=-3.79$), ma con questa specificazione il Ljung--Box rifiuta l'ipotesi di assenza di autocorrelazione dei residui (p-value 0.009). La procedura da generale a specifico parte da $m_{\max}$ ed elimina un ritardo alla volta, a partire dall'ultimo, finch\'e il coefficiente dell'ultimo ritardo rimasto non \`e significativamente diverso da zero al 5\%; sceglie cos\`i $m=6$: l'ADF rifiuta la radice unitaria al 5\% (p-value 0.048), ma il test LM rifiuta l'ipotesi di assenza di autocorrelazione dei residui (p-value 0.005).
+
+Pi\`u in generale, le sole specificazioni in cui n\'e il test LM n\'e il Ljung--Box rifiutano l'assenza di autocorrelazione sono quelle con $m$ pari a 8, 11 e 12, nelle quali l'ADF non rifiuta la radice unitaria; per ogni $m$ da 1 a 7 almeno uno dei due rifiuta l'ipotesi di assenza di autocorrelazione. Il KPSS, infine, rifiuta la stazionariet\`a di $\Delta$\textit{comp} all'1\% ($\eta=1.03$) e, con la finestra lunga, al 5\% ($\eta=0.53$). Presi da soli, questi risultati lascerebbero aperta l'ipotesi che il compenso sia I(2). Due elementi sono invece coerenti con l'ipotesi I(1).
+\begin{itemize}
+\item La crescita del compenso nominale \`e la somma della crescita del compenso reale e dell'inflazione: $\Delta\textit{comp}=\Delta(\textit{comp}-\textit{cpi})+\Delta\textit{cpi}$. Per entrambe le componenti l'ADF rifiuta la radice unitaria all'1\% ($\tau=-4.27$ per il compenso reale, con $m=7$ scelto dall'AIC; $-3.62$ per l'inflazione). Per il compenso reale, inoltre, la rifiuta al 5\% con qualunque $m$ da 1 a 12 ($\tau$ non sale mai sopra $-3.25$). Se le due componenti fossero congiuntamente stazionarie, lo sarebbe anche la loro somma. L'argomento \`e per\`o indiretto: anche per queste componenti il KPSS rifiuta la stazionariet\`a (per il compenso reale, punto seguente; per l'inflazione al 10\%, punto sul CPI).
+\item La crescita media non \`e rimasta costante: 1.19\% al trimestre negli anni '60, 1.97\% negli anni '70, 0.97\% negli anni '90. Spostamenti della media possono far sembrare integrata una serie che, a parte questi salti, \`e stazionaria: l'ADF perde potenza e il KPSS tende a rifiutare la stazionariet\`a. I risultati sul compenso reale sono compatibili con questa spiegazione: l'ADF rifiuta la radice unitaria, ma il KPSS rifiuta anche la stazionariet\`a ($\eta=1.23$). Il test di Zivot--Andrews verifica l'ipotesi nulla di radice unitaria contro l'alternativa di stazionariet\`a attorno a un trend con un salto nel livello in una data stimata dai dati (qui il 1965Q3, prima del regime 1973--1982): con questo test la radice unitaria in $\Delta$\textit{comp} \`e rifiutata al 10\% ma non al 5\% con $m=8$ ($-4.62$ contro $-4.58$ e $-4.80$) e al 5\% con $m=6$ ($-4.91$ contro $-4.80$); il secondo risultato va per\`o letto con cautela, perch\'e con $m=6$ il test LM rifiuta l'ipotesi di assenza di autocorrelazione nella regressione ADF (p-value 0.005). Il test consente inoltre una sola rottura, mentre le medie per decennio indicano pi\`u spostamenti: lo usiamo come controllo, non come prova.
+\end{itemize}
+
+\textbf{Conclusione sul compenso.} I risultati ambigui sono quindi: l'ADF sull'intero campione non rifiuta l'ipotesi di radice unitaria in $\Delta$\textit{comp} con $m$ da 8 a 12, le specificazioni con meno ritardi lasciano autocorrelazione nei residui e il KPSS rifiuta l'ipotesi di stazionariet\`a di $\Delta$\textit{comp} e del compenso reale (dell'inflazione al 10\% ma non al 5\%). Nonostante queste ambiguit\`a, non differenziamo nuovamente la serie: l'ACF, gi\`a esaminata nel Lab.~1, non \`e a favore di un'ulteriore differenziazione. Quella di $\Delta$\textit{comp} \`e moderata (al massimo 0.38), anche se decade lentamente (ancora 0.21 a 20 trimestri), mentre quella di $\Delta^2$\textit{comp} vale $-0.58$ al primo ritardo, pi\`u negativo di $-0.5$, la soglia tipica di una serie differenziata una volta di troppo. Le ambiguit\`a potrebbero dipendere, almeno in parte, da un cambiamento di regime fra gli anni '70 e '80 (shock petroliferi del 1973 e del 1979, poi disinflazione di Volcker): la crescita media del compenso passa da 1.29\% al trimestre nel 1947--1972 a 2.13\% nel 1973--1982 e scende a 0.90\% dal 1983. Fuori da quel periodo l'ADF rifiuta la radice unitaria in $\Delta$\textit{comp} all'1\% prima del 1973 (p-value 0.007; i test LM e Ljung--Box non rifiutano l'ipotesi di assenza di autocorrelazione, p-value 0.503 e 0.961) e dal 1983 al 10\% ma non al 5\% (p-value 0.067; il test LM rifiuta l'assenza di autocorrelazione, p-value 0.040). Sull'intero campione, togliendo con una dummy lo spostamento della media nel 1973--1982, si ottiene $\tau=-3.69$, sotto il valore critico ordinario all'1\% ($-3.44$); il risultato \`e solo indicativo, perch\'e con la dummy i valori critici sono pi\`u negativi, e il KPSS rifiuta ancora la stazionariet\`a degli scarti. Come controllo abbiamo ripetuto l'ADF su $\Delta$\textit{comp} anche con costante e trend: la radice unitaria non \`e rifiutata (p-value 0.150) e $\phi_3$ non rifiuta l'ipotesi congiunta di radice unitaria e assenza di trend ($\phi_3=4.53$ contro 6.30 al 5\%), quindi l'esito non dipende dall'omissione del trend. Nel complesso, trattiamo il compenso come I(1), come concordato con la docente.
+
+\section*{3. Relazione di lungo periodo}
+
+Scegliamo come variabile dipendente il compenso nominale. La domanda di ricerca chiede se il compenso reale segue la produttivit\`a: nella relazione
+\[
+\textit{comp}_t=\phi_0+\phi_1\,\textit{cpi}_t+\phi_2\,\textit{prod}_t+u_t
+\]
+l'ipotesi che il compenso reale cresca uno a uno con la produttivit\`a corrisponde a $\phi_1=\phi_2=1$. Letta cos\`i, \`e una regola di formazione dei salari: il compenso nominale si adegua ai prezzi e alla produttivit\`a. La stima con i minimi quadrati ordinari (OLS) sull'insieme di training, con l'indice $R^2$ e la statistica di Durbin--Watson (DW), \`e
+\[
+\widehat{\textit{comp}}_t=-3.35+0.84\,\textit{cpi}_t+0.90\,\textit{prod}_t,\qquad R^2=0.997,\quad \mathrm{DW}=0.032.
+\]
+Se le serie fossero cointegrate, a un livello dei prezzi pi\`u alto dell'1\% si assocerebbe nel lungo periodo un compenso pi\`u alto dello 0.84\%, e a una produttivit\`a pi\`u alta dell'1\% uno pi\`u alto dello 0.90\%: entrambe le stime puntuali sono inferiori a uno. La costante dipende solo dalla base degli indici (2017 = 100). Non riportiamo errori standard: con serie I(1), cointegrate o no, le statistiche $t$ non hanno la distribuzione usuale, e non possiamo quindi verificare se le due elasticit\`a differiscano da uno (limite (iv), Sez.~5).
+
+\textbf{Rischio di regressione spuria.} Un $R^2$ cos\`i alto \`e poco informativo: le tre serie crescono per tutto il campione, e una regressione fra serie con trend tende ad adattarsi bene anche senza un legame di lungo periodo. Un primo indizio di regressione spuria \`e il Durbin--Watson, 0.032, molto pi\`u basso dell'$R^2$ (regola pratica di Granger e Newbold). I residui (Fig.~1, primo pannello) restano lontani da zero per periodi lunghi: sono negativi fino alla met\`a degli anni '50, vicini a zero negli anni '60, positivi fino alla fine degli anni '90 (massimo 8.7\% nel 1982Q1) e poi scendono fino a $-12.8$\% nel 2011Q4. L'ACF parte da 0.97 e a 20 trimestri vale ancora 0.52, un andamento compatibile con una radice unitaria.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure/fig1_residui.pdf}
+\caption{Residui delle tre regressioni di lungo periodo sull'insieme di training; nei titoli, \texttt{comp \~{} cpi + prod} indica la regressione di \textit{comp} su \textit{cpi} e \textit{prod}. In alto: residui $\times100$, cio\`e circa lo scarto percentuale dalla relazione stimata; in basso: ACF fino a 20 trimestri, con bande $\pm1.96/\sqrt{T}$, che valgono per un rumore bianco e qui servono solo come riferimento.}
+\end{figure}
+
+\section*{4. Procedura di Engle--Granger}
+
+Se le tre serie sono cointegrate con vettore $(1,-\phi_1,-\phi_2)$, $u_t$ \`e stazionario; altrimenti ogni combinazione lineare, quindi anche $u_t$, \`e I(1). Applichiamo quindi l'ADF ai residui $\hat u_t$, senza costante n\'e trend perch\'e i residui OLS hanno media nulla per costruzione, con $m$ scelto dall'AIC fino a 8. $H_0$ \`e l'assenza di cointegrazione. I valori critici non sono quelli dell'ADF ordinario: l'OLS sceglie la combinazione con la varianza pi\`u piccola e fa sembrare i residui pi\`u stazionari di quanto siano. Usiamo quelli di MacKinnon: $-4.443$, $-3.828$ e $-3.515$ all'1, 5 e 10\%. Con il compenso come dipendente l'AIC sceglie $m=2$ e la statistica vale $-0.64$, molto maggiore anche del valore critico al 10\% ($-3.515$). Sui residui della regressione ausiliaria i test LM e Ljung--Box non rifiutano l'ipotesi di assenza di autocorrelazione (Tab.~2), e il risultato non dipende dai ritardi: per $m$ da 0 a 8, in tutte e tre le normalizzazioni, la statistica non scende mai sotto $-1.50$. Non rifiutiamo quindi l'ipotesi di assenza di cointegrazione.
+
+\section*{5. Altre normalizzazioni e interpretazione}
+
+Con il CPI o la produttivit\`a come variabili dipendenti la conclusione non cambia: $\tau$ vale $-1.11$ e $-0.37$ (Tab.~2). Cambiano invece molto i coefficienti. Riscrivendo le tre relazioni rispetto al compenso, il coefficiente del CPI va da 0.70 a 0.92 e quello della produttivit\`a da 0.75 a 1.19. Con una relazione di cointegrazione l'OLS sarebbe superconsistente e le tre normalizzazioni stimerebbero quasi lo stesso vettore; qui ogni regressione trova una combinazione diversa di tre trend, un risultato coerente con l'assenza di una relazione stabile. Dato che in nessuna normalizzazione i residui risultano stazionari, i coefficienti stimati non descrivono una relazione di equilibrio e non li interpretiamo in termini economici.
+
+\begin{table}[!t]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrrrrl}
+\toprule
+ & & & & \multicolumn{2}{c}{Su \textit{comp}} & \multicolumn{5}{c}{ADF sui residui} \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-11}
+Dipendente & Relazione stimata (OLS) & $R^2$ & DW & cpi & prod & $m$ & $\tau$ & LM(4) & LB(12) & Esito \\
+\midrule
+Compenso & comp $=-3.35+0.84$ cpi $+0.90$ prod & 0.997 & 0.032 & 0.84 & 0.90 & 2 & $-0.64$ & 0.67 & 0.23 & non rif. \\
+CPI & cpi $=3.29+1.09$ comp $-0.82$ prod & 0.994 & 0.025 & 0.92 & 0.75 & 7 & $-1.11$ & 0.58 & 0.98 & non rif. \\
+Produttivit\`a & prod $=3.35+0.84$ comp $-0.59$ cpi & 0.983 & 0.034 & 0.70 & 1.19 & 2 & $-0.37$ & 0.36 & 0.55 & non rif. \\
+\midrule
+\multicolumn{6}{l}{Vettore imposto $(1,-1,-1)$: comp $-$ cpi $-$ prod, ADF con costante} & 1 & 1.96 & 0.63 & 0.18 & non rif. \\
+\bottomrule
+\end{tabular}
+\caption{Relazioni di lungo periodo stimate con OLS sui log-livelli e test di Engle--Granger, insieme di training. Su comp: coefficienti di cpi e prod quando la relazione \`e riscritta come comp $=a+b$ cpi $+\,c$ prod. ADF sui residui senza costante n\'e trend, $m$ scelto dall'AIC; valori critici di MacKinnon $-4.443$ (1\%), $-3.828$ (5\%), $-3.515$ (10\%). Ultima riga: vettore fissato a priori, ADF con costante e valori critici ordinari (5\%: $-2.87$).}
+\end{table}
+
+\textbf{Il vettore $(1,-1,-1)$.} La domanda di ricerca suggerisce una combinazione precisa: comp $-$ cpi $-$ prod, cio\`e il log del compenso reale meno il log della produttivit\`a. Con il vettore fissato a priori si usano i valori critici ordinari dell'ADF. Includiamo solo la costante: un trend nella combinazione vorrebbe dire che il divario fra compenso reale e produttivit\`a si allarga a ritmo costante, il contrario dell'ipotesi da verificare. Il test d\`a $\tau=1.96$, una statistica positiva, lontana dalla regione di rifiuto: non rifiutiamo l'ipotesi di radice unitaria nella combinazione. La combinazione raggiunge il massimo nel 1960Q4 e il minimo nel 2011Q4. Fra queste due date, scelte proprio perch\'e delimitano il calo pi\`u ampio della combinazione, il compenso deflazionato con il CPI cresce di circa 51 punti logaritmici (100 volte la differenza dei log) e la produttivit\`a di 111: in questa fase il compenso reale cresce quindi molto meno della produttivit\`a. Le cause possibili sono almeno due, e con queste tre serie non possiamo separarle: il CPI misura i prezzi al consumo, non quelli del prodotto del settore \textit{nonfarm business}, e pu\`o essere cresciuto di pi\`u; la quota del reddito che va al lavoro pu\`o essersi ridotta. Poich\'e non troviamo evidenza di cointegrazione, i residui della Fig.~1 non si possono leggere come scostamenti da un equilibrio: indicano solo le fasi in cui il compenso \`e stato pi\`u alto (dagli anni '70 alla fine degli anni '90) o pi\`u basso (dopo il 2000) di quanto direbbe la relazione media stimata sul campione.
+
+\textbf{Limiti della procedura di Engle--Granger con tre variabili.} (i) Trova al massimo una relazione, mentre con tre variabili il rango pu\`o arrivare a 2; se le relazioni fossero due, l'OLS ne stimerebbe una combinazione qualsiasi. (ii) Il risultato dipende dalla normalizzazione, che presuppone che la variabile dipendente entri davvero nella relazione. (iii) La procedura \`e in due passi: il test sui residui eredita l'errore di stima del primo passo, e i valori critici dipendono dal numero di variabili, dai termini deterministici e dalla numerosit\`a (quelli della consegna sono per 100 osservazioni, mentre la nostra regressione ne usa 267; con statistiche cos\`i lontane dai valori critici \`e improbabile che la conclusione cambi). (iv) Le stime OLS dei coefficienti di lungo periodo sono distorte nei campioni finiti e i test $t$ non sono validi, quindi non possiamo verificare ipotesi come $\phi_1=\phi_2=1$. (v) Il test ha poca potenza se la relazione cambia nel campione, per esempio con una riduzione graduale della quota del lavoro, e, come l'abbiamo specificato (senza trend nella regressione di lungo periodo), non considera relazioni con un trend deterministico. (vi) La procedura presuppone che le tre serie siano I(1): se il compenso fosse I(2) (Sez.~2), il test di Engle--Granger non sarebbe adeguato. Il metodo di Johansen, nel Lab.~6, stima il rango sull'intero sistema e affronta i limiti (i) e (ii).
+
+\section*{6. Conclusioni}
+\begin{itemize}
+\item Per produttivit\`a e CPI i test sono coerenti con l'ipotesi I(1). Per il compenso i test sulle differenze danno risultati ambigui (Sez.~2), che potrebbero dipendere almeno in parte dal cambiamento di regime fra gli anni '70 e '80; poich\'e l'ACF della differenza seconda non \`e a favore di un'ulteriore differenziazione, lo trattiamo come I(1), come concordato con la docente.
+\item La procedura di Engle--Granger non trova evidenza di cointegrazione in nessuna delle tre normalizzazioni, e anche per il vettore $(1,-1,-1)$ non rifiutiamo la radice unitaria: nell'insieme di training non troviamo evidenza di una relazione di lungo periodo fra compenso reale e produttivit\`a. Il mancato rifiuto non dimostra che la relazione non esista: il test ha poca potenza, in particolare se la relazione cambia nel campione (limite (v)).
+\item Se anche il test di Johansen indicher\`a $r=0$, nel Lab.~6 terremo il VAR in differenze usato finora, verificandone la stabilit\`a: senza cointegrazione non c'\`e un equilibrio di lungo periodo da imporre al modello.
+\end{itemize}
+\textbf{Riproducibilit\`a.} Lo script \texttt{lab5/lab5\_cointegrazione.R} legge i dati, ricostruisce la divisione training/test del Lab.~4 e genera figura, tabelle e numeri del testo (\texttt{lab5/tabelle/numeri.tex}); i risultati sono salvati in \texttt{oggetti/lab5\_risultati.rds} per il Lab.~6.

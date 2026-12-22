@@ -1,0 +1,55 @@
+% Documento unico del progetto: compilare dalla cartella principale con
+%   pdflatex progetto_completo.tex   (due volte, per indice e segnalibri)
+\documentclass[10pt,a4paper]{article}
+\input{preambolo.tex}
+\usepackage[hidelinks,pdftitle={Progetto di Modelli statistici per dati economici -- Gruppo Scomodi},pdfauthor={Canale Antonio; Librizzi Stefano; Menegon Nicola; Santi Riccardo}]{hyperref}
+
+% Ogni laboratorio si include in un gruppo, con contatori azzerati,
+% e parte da una nuova pagina.
+\newcommand{\inclusionelab}[3]{%
+  \clearpage
+  \setcounter{table}{0}\setcounter{figure}{0}%
+  \phantomsection\addcontentsline{toc}{section}{Laboratorio #1 -- #2}%
+  \begingroup
+  \renewcommand{\labdir}{lab#1/}%
+  \intestazionelab{#1}{#2}%
+  \input{lab#1/testo_lab#1.tex}%
+  \endgroup}
+\newcommand{\labdir}{}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\Huge\bfseries Compenso, prezzi e produttivit\`a negli Stati Uniti\par}
+\vspace{0.6cm}
+{\Large Un percorso in sei laboratori, dal VAR al VECM\par}
+\vspace{1.5cm}
+{\large Progetto del corso di Modelli statistici per dati economici\par}
+{\large Gruppo \textit{Scomodi} -- Terna C\par}
+\vspace{1.5cm}
+{\large Canale Antonio\\ Librizzi Stefano\\ Menegon Nicola\\ Santi Riccardo\par}
+\vfill
+\end{titlepage}
+
+\tableofcontents
+
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{Introduzione}
+{\centering{\Large\bfseries Introduzione}\par}\medskip
+\input{introduzione.tex}
+
+\inclusionelab{1}{Specificazione e stima del VAR}{}
+\inclusionelab{2}{Diagnostica e causalit\`a di Granger}{}
+\inclusionelab{3}{Risposte agli shock e scomposizione della varianza}{}
+\inclusionelab{4}{Previsioni del VAR}{}
+\inclusionelab{5}{Radici unitarie e cointegrazione}{}
+\inclusionelab{6}{VECM e confronto finale}{}
+
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{Conclusioni generali}
+{\centering{\Large\bfseries Conclusioni generali}\par}\medskip
+\input{conclusioni.tex}
+
+\end{document}

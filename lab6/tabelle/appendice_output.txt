@@ -1,0 +1,157 @@
+== Selezione dell'ordine del VAR in livelli (training set) ==
+AIC(n)  HQ(n)  SC(n) FPE(n) 
+     4      2      2      4 
+
+== Johansen, test della traccia, k = 5 , ecdet = 'none' ==
+             stat 10pct  5pct  1pct
+r <= 2 |  1.07617  6.50  8.18 11.65
+r <= 1 | 12.78391 15.66 17.95 23.52
+r = 0  | 35.06393 28.71 31.52 37.22
+
+== Johansen, test del massimo autovalore ==
+             stat 10pct  5pct  1pct
+r <= 2 |  1.07617  6.50  8.18 11.65
+r <= 1 | 11.70774 12.91 14.90 19.19
+r = 0  | 22.28001 18.90 21.07 25.75
+
+Autovalori: 0.0815 0.0437 0.0041 
+
+== Deterministici ==
+lttest (H0: costante ristretta): 14.82  p = <0.001 
+LR trend nella relazione (r = 1): 3.45  p = 0.063 
+
+== Beta normalizzato sul compenso ==
+           ect1
+comp.l1  1.0000
+cpi.l1  -0.9296
+prod.l1 -0.5249
+
+== Restrizioni su beta (LR) ==
+                 stat gdl     p
+esclusione_comp 3.754   1 0.053
+esclusione_cpi  3.520   1 0.061
+esclusione_prod 1.493   1 0.222
+omogeneita_cpi  0.400   1 0.527
+prod_unitaria   3.957   1 0.047
+vettore_quota   7.788   2 0.020
+
+== Equazioni del VECM (cajorls) ==
+$`Response comp.d`
+         Estimate Std. Error t value Pr(>|t|)
+ect1      -0.0084     0.0049 -1.7166   0.0873
+constant  -1.4103     1.0504 -1.3426   0.1806
+comp.dl1  -0.0360     0.0663 -0.5423   0.5881
+cpi.dl1    0.4714     0.0885  5.3257   0.0000
+prod.dl1   0.1077     0.0560  1.9219   0.0558
+comp.dl2   0.1376     0.0679  2.0264   0.0438
+cpi.dl2   -0.1461     0.0995 -1.4675   0.1435
+prod.dl2  -0.0471     0.0546 -0.8619   0.3896
+comp.dl3   0.1028     0.0695  1.4791   0.1404
+cpi.dl3    0.1558     0.0987  1.5782   0.1158
+prod.dl3   0.0035     0.0529  0.0657   0.9477
+comp.dl4   0.1146     0.0684  1.6749   0.0952
+cpi.dl4   -0.0731     0.0897 -0.8154   0.4156
+prod.dl4   0.0415     0.0519  0.7992   0.4249
+
+$`Response cpi.d`
+         Estimate Std. Error t value Pr(>|t|)
+ect1       0.0136     0.0035  3.8782   0.0001
+constant   2.9073     0.7546  3.8526   0.0001
+comp.dl1   0.1797     0.0476  3.7717   0.0002
+cpi.dl1    0.5350     0.0636  8.4139   0.0000
+prod.dl1   0.0076     0.0403  0.1876   0.8514
+comp.dl2   0.1169     0.0488  2.3962   0.0173
+cpi.dl2   -0.1166     0.0715 -1.6312   0.1041
+prod.dl2   0.0018     0.0392  0.0459   0.9634
+comp.dl3   0.0370     0.0499  0.7408   0.4595
+cpi.dl3    0.3056     0.0709  4.3088   0.0000
+prod.dl3   0.0231     0.0380  0.6083   0.5435
+comp.dl4   0.0444     0.0492  0.9036   0.3671
+cpi.dl4   -0.2237     0.0644 -3.4731   0.0006
+prod.dl4  -0.0174     0.0373 -0.4653   0.6421
+
+$`Response prod.d`
+         Estimate Std. Error t value Pr(>|t|)
+ect1      -0.0014     0.0058 -0.2331   0.8159
+constant   0.5104     1.2458  0.4097   0.6824
+comp.dl1   0.0829     0.0786  1.0546   0.2926
+cpi.dl1   -0.2729     0.1050 -2.5997   0.0099
+prod.dl1  -0.0852     0.0665 -1.2821   0.2010
+comp.dl2  -0.0519     0.0805 -0.6447   0.5197
+cpi.dl2   -0.1122     0.1180 -0.9506   0.3428
+prod.dl2   0.0656     0.0648  1.0123   0.3124
+comp.dl3   0.0241     0.0824  0.2921   0.7704
+cpi.dl3   -0.0236     0.1171 -0.2017   0.8403
+prod.dl3  -0.0837     0.0628 -1.3327   0.1839
+comp.dl4   0.0490     0.0812  0.6036   0.5467
+cpi.dl4    0.0609     0.1063  0.5732   0.5670
+prod.dl4  -0.0497     0.0616 -0.8071   0.4204
+
+
+== Esogeneita' debole (LR, riga di alpha nulla) ==
+      stat     p
+comp 1.527 0.217
+cpi  8.046 0.005
+prod 0.045 0.832
+
+== Diagnostica dei residui ==
+
+	Portmanteau Test (adjusted)
+
+data:  Residuals of VAR object v2v
+Chi-squared = 86.116, df = 66, p-value = 0.04887
+
+
+	Edgerton-Shukur F test
+
+data:  Residuals of VAR object v2v
+F statistic = 1.4527, df1 = 36, df2 = 686, p-value = 0.04417
+
+$JB
+
+	JB-Test (multivariate)
+
+data:  Residuals of VAR object v2v
+Chi-squared = 1284.3, df = 6, p-value < 2.2e-16
+
+
+$Skewness
+
+	Skewness only (multivariate)
+
+data:  Residuals of VAR object v2v
+Chi-squared = 56.131, df = 3, p-value = 3.939e-12
+
+
+$Kurtosis
+
+	Kurtosis only (multivariate)
+
+data:  Residuals of VAR object v2v
+Chi-squared = 1228.2, df = 3, p-value < 2.2e-16
+
+
+
+	ARCH (multivariate)
+
+data:  Residuals of VAR object v2v
+Chi-squared = 245.08, df = 144, p-value = 3.057e-07
+
+
+Ljung-Box(12) p-value per equazione: 0.118 0.199 0.856 
+
+== Moduli degli autovalori della matrice compagna del VAR in livelli ==
+ [1] 1.0000 1.0000 0.9814 0.8547 0.6922 0.6922 0.5943 0.5943 0.5572 0.5557
+[11] 0.5557 0.5508 0.5508 0.5014 0.5014
+
+== RMSE (100 x log), tutte le origini ==
+  h modello  n comp   cpi  prod
+1 1    VECM 41 1.18 0.499 0.894
+2 1     VAR 41 1.15 0.498 0.895
+3 1   ARIMA 41 1.15 0.512 0.934
+4 4    VECM 41 2.10 1.577 1.974
+5 4     VAR 41 2.06 1.614 2.048
+6 4   ARIMA 41 2.08 1.834 2.015
+7 8    VECM 41 3.15 2.626 2.812
+8 8     VAR 41 3.00 2.956 3.047
+9 8   ARIMA 41 3.17 3.612 2.831

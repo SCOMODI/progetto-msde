@@ -1,0 +1,31 @@
+\begin{tabular}{lrrrrr}
+\toprule
+\multicolumn{6}{l}{\textit{A. VAR sul training, campione comune (1948Q1--2013Q3, $T=263$)}} \\
+Modello & param. & AIC & BIC & p PT(12) & max radice \\
+\midrule
+VAR(1) & 12 & 1622.1 & 1664.9 & 0.002 & 0.749 \\
+VAR(3) & 30 & 1617.5 & 1724.7 & 0.046 & 0.884 \\
+\multicolumn{6}{l}{LR: 39.0 (18 g.d.l.), p-value 0.003} \\
+\bottomrule
+\end{tabular}
+
+\vspace{2mm}
+
+\begin{tabular}{llrrrr}
+\toprule
+\multicolumn{6}{l}{\textit{B. Candidati univariati: ARMA con media su 100 $\times$ diff. log}} \\
+Serie & ARMA$(p,q)$ & AIC & BIC & p LB(12) & p LB(24) \\
+\midrule
+Compenso & \textbf{(1, 1)}\,$^*$ & 601.2 & 615.6 & $<$0.001 & 0.001 \\
+ & {(2, 1)} & 598.8 & 616.8 & 0.001 & 0.003 \\
+ & {(4, 0)} & 601.5 & 623.0 & 0.002 & 0.003 \\
+\addlinespace
+CPI & {(1, 0)} & 447.2 & 458.0 & $<$0.001 & $<$0.001 \\
+ & {(1, 1)} & 441.9 & 456.3 & $<$0.001 & 0.003 \\
+ & \textbf{(3, 1)}\,$^*$ & 423.6 & 445.1 & 0.055 & 0.060 \\
+\addlinespace
+Produttivit\`a & \textbf{(0, 0)}\,$^*$ & 707.6 & 714.7 & 0.175 & 0.234 \\
+ & {(1, 0)} & 707.4 & 718.2 & 0.255 & 0.303 \\
+ & {(2, 0)} & 705.5 & 719.8 & 0.350 & 0.466 \\
+\bottomrule
+\end{tabular}

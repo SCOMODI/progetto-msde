@@ -1,0 +1,160 @@
+% Corpo del Laboratorio 6.
+
+La domanda di questo laboratorio \`e se fra compenso nominale orario, prezzi al consumo e produttivit\`a oraria esista una relazione di lungo periodo, quali variabili correggano gli scostamenti da essa e se un modello a correzione dell'errore (VECM) migliori l'interpretazione o le previsioni rispetto al VAR in differenze. Le variabili sono $X_t=100\log Z_t$ (\textit{comp}, \textit{cpi}, \textit{prod}). Come nei Lab.~4 e 5, ritardi, termini deterministici e rango sono scelti sul solo training set (1947Q1--2013Q3, 267 trimestri); gli ultimi 48 trimestri servono soltanto al confronto previsivo.
+
+\section*{1. Scelta del modello}
+
+\textbf{Punto di partenza.} Nel Lab.~5 i risultati dei test ADF e KPSS erano compatibili con l'ipotesi I(1) per CPI e produttivit\`a e ambigui per il compenso, che trattiamo come I(1) come concordato con la docente. Engle--Granger non aveva rifiutato l'ipotesi nulla di assenza di cointegrazione con nessuna variabile dipendente; con tre serie, per\`o, le relazioni possono essere fino a due e una singola regressione non ne stabilisce il numero. Determiniamo quindi il rango $r$ con la procedura di Johansen, basata sull'intero sistema.
+
+\textbf{Ritardi.} Sui log-livelli del training set l'AIC sceglie un VAR in livelli di ordine $k=4$, il BIC $k=2$, ma il criterio informativo non basta: i residui devono essere approssimativamente white noise. Con $k=4$, cio\`e con tre ritardi delle differenze come nel VAR(3), il portmanteau a 12 ritardi (PT(12)), il test LM di Edgerton--Shukur a 4 ritardi (ES(4)) e il Ljung--Box dell'equazione del compenso rifiutano al 5\% l'ipotesi nulla di assenza di autocorrelazione (p-value 0.022, 0.010 e 0.029; Tab.~1B); con $k=2$ i p-value sono ancora pi\`u bassi. Con $k=5$ non la rifiutano n\'e il Ljung--Box, in nessuna equazione (p-value 0.118, 0.199 e 0.856), n\'e il portmanteau a 16 ritardi (0.117); PT(12) ed ES(4) la rifiutano al 5\% (0.049 e 0.044). Aumentare $k$ non risolve: con 6 e 7 PT(12) rifiuta ancora; con 8, al prezzo di 9 coefficienti in pi\`u per equazione, i test della Tab.~1B non rifiutano, ma il test ES a 8 ritardi, gi\`a usato nel Lab.~2, rifiuta per ogni $k$ da 2 a 8 (p-value 0.003 con $k=5$, $<$0.001 con $k=8$). Scegliamo quindi $k=5$, cio\`e un VECM con 4 ritardi delle differenze, stimato dal 1948Q2 ($T=262$); la scelta influisce sul rango (Sez.~5).
+
+\textbf{Termini deterministici.} Poich\'e i log-livelli crescono in modo circa lineare (Lab.~1 e 5), il modello deve generare un trend lineare nei livelli. Stimiamo
+\[
+\Delta X_t=\alpha\beta'X_{t-1}+\sum_{j=1}^{4}\Gamma_j\,\Delta X_{t-j}+\mu+\varepsilon_t,
+\]
+dove $\varepsilon_t$ \`e un white noise con covarianza $\Sigma$, la costante $\mu$ non \`e ristretta e non ci sono termini deterministici ristretti ($d_t=\mu$ e $D_{tr}$ assente nella notazione della consegna). Due test LR, condizionati a $r=1$, sostengono questa scelta. Il primo rifiuta l'ipotesi nulla che la costante sia ristretta alla relazione di cointegrazione, cio\`e che i dati non abbiano trend lineare (LR\,=\,14.82, 2 g.d.l., p-value $<$0.001). Il secondo non rifiuta al 5\% l'ipotesi nulla che il coefficiente di un trend ristretto nella relazione sia nullo (LR\,=\,3.45, 1 g.d.l., p-value 0.063).
+
+\textbf{Rango.} Il test della traccia rifiuta $H_0\colon r=0$ al 5\% (35.06 contro 31.52) e non rifiuta $H_0\colon r\le1$ (12.78 contro 17.95). Il test del massimo autovalore porta alla stessa conclusione (22.28 contro 21.07 e 11.71 contro 14.90). Scegliamo quindi $r=1$: una relazione di cointegrazione e $3-r=2$ trend stocastici comuni. L'evidenza per\`o non \`e netta (Tab.~1B): per $k$ da 2 a 7 la traccia sceglie sempre $r=1$, ma il massimo autovalore non rifiuta $r=0$ con $k=4$ e $k=6$, e con $k=8$ nessuno dei due test lo rifiuta. Le righe della tabella, per\`o, non usano lo stesso campione, che con ordine $k$ parte $k$ trimestri dopo il 1947Q1 ($T=267-k$): il risultato con $k=8$ riflette anche l'esclusione dei trimestri 1948Q2--1948Q4; in effetti, con il campione effettivo dal 1949Q1 la traccia non rifiuta $r=0$ neppure con $k=5$ (27.38 contro 31.52). Con la costante ristretta, esclusa dal test precedente, il rango sarebbe 2; con il trend ristretto resterebbe 1.
+
+\section*{2. Lungo e breve periodo}
+
+\textbf{Relazione di cointegrazione.} Normalizzando $\beta$ sul compenso, la relazione stimata \`e
+\[
+\textit{comp}_t=0.93\,\textit{cpi}_t+0.52\,\textit{prod}_t+c+\eta_t,\qquad \eta_t\ \text{stazionario (con } r=1),
+\]
+dove la costante $c$ non \`e stimata separatamente, perch\'e con la costante non ristretta confluisce in $\mu$. Nel lungo periodo, a un livello dei prezzi pi\`u alto dell'1\% \`e associato un compenso nominale pi\`u alto dello 0.93\%, a una produttivit\`a pi\`u alta dell'1\% un compenso pi\`u alto dello 0.52\%. Si tratta di una relazione stimata, non di un effetto causale: le tre variabili sono endogene e la relazione descrive come si muovono insieme. La combinazione $\hat\beta'X_t=\textit{comp}_t-0.93\,\textit{cpi}_t-0.52\,\textit{prod}_t$ \`e, a meno della costante $c$, il termine di correzione dell'errore: pi\`u \`e alta, pi\`u
+
+\begin{table}[!t]
+\centering\small
+\begin{tabular}{lrrrlrrl}
+\multicolumn{8}{l}{\textit{A. Test di Johansen, $k=5$, costante non ristretta}}\\
+\toprule
+ & & \multicolumn{3}{c}{Traccia} & \multicolumn{3}{c}{Massimo autovalore} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+$H_0$ & $\hat\lambda$ & stat. & VC 5\% & esito & stat. & VC 5\% & esito \\
+\midrule
+$r=0$ & 0.082 & 35.06 & 31.52 & rif. & 22.28 & 21.07 & rif. \\
+$r\le1$ & 0.044 & 12.78 & 17.95 & non rif. & 11.71 & 14.90 & non rif. \\
+$r\le2$ & 0.004 & 1.08 & 8.18 & non rif. & 1.08 & 8.18 & non rif. \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{rrrcccrr}
+\multicolumn{8}{l}{\textit{B. Sensibilit\`a all'ordine $k$ (VECM con $r=1$ per la diagnostica)}}\\
+\toprule
+ & \multicolumn{2}{c}{Stat. per $r=0$} & \multicolumn{2}{c}{Rango al 5\%} & \multicolumn{3}{c}{p-value dei test sui residui} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+$k$ & traccia & max aut. & traccia & max aut. & PT(12) & ES(4) & LB(12) comp \\
+\midrule
+2 & 38.6 & 26.6 & 1 & 1 & 0.007 & $<$0.001 & 0.022 \\
+3 & 36.2 & 23.8 & 1 & 1 & 0.002 & 0.002 & 0.004 \\
+4 & 36.4 & 20.9 & 1 & 0 & 0.022 & 0.010 & 0.029 \\
+\textbf{5} & 35.1 & 22.3 & 1 & 1 & 0.049 & 0.044 & 0.118 \\
+6 & 33.1 & 20.1 & 1 & 0 & 0.029 & 0.056 & 0.117 \\
+7 & 33.4 & 21.3 & 1 & 1 & 0.033 & 0.007 & 0.101 \\
+8 & 19.6 & 12.6 & 0 & 0 & 0.223 & 0.248 & 0.439 \\
+\bottomrule
+\end{tabular}
+\caption{Procedura di Johansen sul training set (1947Q1--2013Q3). A: VECM scelto; $\hat\lambda$: autovalori stimati; si procede da $r=0$ e ci si ferma al primo $H_0$ non rifiutato al 5\%; VC 5\%: valori critici asintotici stampati da \texttt{urca}; con quelli del corso per la costante non ristretta (traccia 29.80, 15.49 e 3.84; massimo autovalore 21.13, 14.26 e 3.84) le decisioni non cambiano. B: rango scelto dai due test per diversi ordini $k$ e p-value dei test di autocorrelazione sui residui del VECM con $r=1$ (PT: portmanteau corretto; ES: Edgerton--Shukur; LB: Ljung--Box, equazione del compenso). In grassetto l'ordine scelto.}
+\end{table}
+
+il compenso \`e alto rispetto al livello che la relazione associa a prezzi e produttivit\`a. Nel VECM entra ritardata, in $\alpha\beta'X_{t-1}$: i coefficienti di $\alpha$ dicono quanto ciascuna variabile reagisce allo scostamento nel trimestre successivo. Alcune ipotesi economiche corrispondono a vincoli sui coefficienti di $\beta$, che verifichiamo con test LR condizionati a $r=1$:
+\begin{itemize}
+\item L'omogeneit\`a rispetto ai prezzi, cio\`e coefficiente del CPI pari a uno, non \`e rifiutata (LR\,=\,0.40, 1 g.d.l., p-value 0.527). Imponendola, la relazione riguarda il compenso reale, \textit{comp}\,$-$\,\textit{cpi}, e il coefficiente della produttivit\`a diventa 0.37.
+\item L'ipotesi di coefficiente unitario della produttivit\`a \`e rifiutata al 5\% (LR\,=\,3.96, 1 g.d.l., p-value 0.047). Lo \`e anche quella sul vettore $(1,-1,-1)$, di maggiore interesse per la nostra domanda di ricerca: corrisponde alla stazionariet\`a di \textit{comp}\,$-$\,\textit{cpi}\,$-$\,\textit{prod}, cio\`e a un compenso reale che nel lungo periodo segue la produttivit\`a uno a uno (LR\,=\,7.79, 2 g.d.l., p-value 0.020). Il risultato \`e coerente con l'ADF del Lab.~5.
+\item L'ipotesi nulla di coefficiente pari a zero in $\beta$ non \`e rifiutata al 5\% per nessuna variabile (p-value 0.053, 0.061 e 0.222). Il ruolo della produttivit\`a \`e il pi\`u incerto, perch\'e i dati rifiutano un coefficiente pari a uno ma non uno pari a zero.
+\end{itemize}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure/fig1_ect.pdf}
+\caption{Termine di correzione dell'errore $\hat\beta'X_t$, centrato sulla media del training set, in punti logaritmici ($100\times\log$). Lo zero \`e la media del training set, non il valore di equilibrio (si veda il testo); valori pi\`u alti: compenso pi\`u alto rispetto a prezzi e produttivit\`a. Linea continua: training set; linea punteggiata: test set, con il $\hat\beta$ stimato sul training set. In grigio: 2000--2001, 2008--2009 e COVID.}
+\end{figure}
+
+\textbf{Termine di correzione dell'errore (Fig.~1).} L'autocorrelazione del termine \`e 0.98 al primo ritardo e ancora 0.64 al ventesimo. Gli scostamenti maggiori sono all'inizio del campione: il termine cresce da $-28.9$ nel 1947Q2 a 3.7 nel 1970Q1, cio\`e il compenso nominale aumenta pi\`u di quanto la relazione associ a prezzi e produttivit\`a. Pi\`u che una deviazione temporanea sembra una fase diversa, a cui pu\`o aver contribuito la crescita dei contributi pensionistici e sanitari a carico delle imprese, inclusi nel compenso ma non nel salario in senso stretto. Dal 1970 il termine oscilla fra 2.4 e 10.2, attorno a una media di 6.2: lo zero della figura, abbassato dai primi due decenni, non va letto come equilibrio. Segnaliamo tre episodi.
+\begin{itemize}
+\item \textit{2000--2001}: massimo del training set (10.2 nel 2001Q1), alla fine di una lunga espansione, con un ampio ricorso alle stock option, incluse nelle retribuzioni quando vengono esercitate.
+\item \textit{2008Q4}: il termine passa da 5.5 a 9.2, la variazione trimestrale pi\`u ampia, soprattutto perch\'e il CPI scende con il crollo del prezzo del petrolio mentre il compenso continua a crescere.
+\item \textit{2011Q4}: minimo dal 1970 (2.4). Nella ripresa dopo la recessione, dal 2009Q2 il compenso cresce di 2.7 punti logaritmici (100 volte la differenza dei log), i prezzi di 6.1 e la produttivit\`a di 3.9.
+\end{itemize}
+Nel test set, con il $\hat\beta$ del training set, il termine sale da 8.3 (2019Q4) a 14.6 nel 2020Q2, quando le ore lavorate calano probabilmente soprattutto fra i lavoratori con salari pi\`u bassi (Lab.~4), e con l'inflazione del 2021--2022 scende a 8.0 nel 2023Q1. Sono chiavi di lettura: verificare un nesso causale richiederebbe ulteriori ipotesi e informazioni.
+
+\begin{table}[!t]
+\centering\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{Aggiustamento $\alpha$} & \multicolumn{3}{c}{Breve periodo: p-value $F$, $\Gamma$ nulli} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+Equazione & stima & e.s. & $t$ & p LR & ritardi comp & ritardi cpi & ritardi prod \\
+\midrule
+$\Delta$comp & $-0.0084^{*}$ & 0.0049 & $-1.72$ & 0.217 & 0.057 & $<$0.001 & 0.272 \\
+$\Delta$cpi & $0.0136^{***}$ & 0.0035 & 3.88 & 0.005 & $<$0.001 & $<$0.001 & 0.939 \\
+$\Delta$prod & $-0.0014$ & 0.0058 & $-0.23$ & 0.832 & 0.691 & 0.022 & 0.231 \\
+\bottomrule
+\end{tabular}
+\caption{VECM con $k=5$ e $r=1$. Aggiustamento: coefficiente del termine di correzione ritardato in ciascuna equazione, con errore standard e statistica $t$ ($^{*}$, $^{**}$, $^{***}$: significativo al 10, 5 e 1\%); p LR: p-value del test LR di esogeneit\`a debole ($H_0$: coefficiente di aggiustamento della variabile nullo, 1 g.d.l.). Breve periodo: p-value del test $F$ con $H_0$: i 4 ritardi della variabile in colonna hanno coefficienti nulli nell'equazione in riga.}
+\end{table}
+
+\textbf{Aggiustamento.} Quando il compenso \`e alto rispetto a prezzi e produttivit\`a, cio\`e il termine di correzione \`e sopra il suo valore di equilibrio, nel trimestre successivo e a parit\`a di dinamica di breve periodo (Tab.~2):
+\begin{itemize}
+\item la crescita dei prezzi aumenta: $\hat\alpha_{\mathrm{cpi}}=0.0136$ ($t=3.88$). Il CPI entra nella relazione con segno negativo, quindi il suo aumento riduce lo scostamento. Solo per il CPI il test LR rifiuta l'esogeneit\`a debole (p-value 0.005);
+\item la crescita del compenso tende a ridursi: $\hat\alpha_{\mathrm{comp}}=-0.0084$ ha il segno atteso, ma non \`e significativo al 5\% ($t=-1.72$) e il test LR, che ristima $\beta$ sotto il vincolo, non rifiuta l'esogeneit\`a debole (p-value 0.217);
+\item per la produttivit\`a non troviamo evidenza di una reazione: $\hat\alpha_{\mathrm{prod}}=-0.0014$ ($t=-0.23$, p-value LR 0.832).
+\end{itemize}
+L'aggiustamento passa quindi soprattutto dai prezzi, coerentemente con l'idea che le imprese applichino un margine al costo del lavoro per unit\`a di prodotto, \textit{comp}\,$-$\,\textit{prod}; il mancato rifiuto per compenso e produttivit\`a non ne dimostra per\`o l'esogeneit\`a debole. Uno scostamento di 10 punti aumenta la crescita trimestrale del CPI di circa 0.14 punti percentuali e, poich\'e $\hat\beta'\hat\alpha=-0.0204$, al netto della dinamica di breve periodo ogni trimestre si riassorbe circa il 2\% dello scostamento: ne occorrono circa 34 (8.4 anni) per dimezzarlo.
+
+\textbf{Breve periodo.} Le matrici $\Gamma_j$ descrivono la reazione alle crescite passate, a parit\`a di scostamento dall'equilibrio. Il test $F$ rifiuta al 5\% l'ipotesi nulla di coefficienti nulli per i ritardi del compenso nell'equazione del CPI (p-value $<$0.001) e per i ritardi del CPI nelle equazioni del compenso ($<$0.001) e della produttivit\`a (0.022), in linea con i test di Granger del Lab.~2 (\textit{comp} $\leftrightarrow$ \textit{cpi} e \textit{cpi} $\to$ \textit{prod}); per i ritardi della produttivit\`a non la rifiuta in nessuna equazione (Tab.~2). Nel breve periodo, quindi, il passato dei prezzi aiuta a prevedere il compenso e viceversa: \`e un contenuto predittivo, non un effetto causale.
+
+\section*{3. Diagnostica}
+
+Con $k=5$ l'autocorrelazione dei residui si riduce ma non scompare: PT(12) ed ES(4) rifiutano l'ipotesi nulla al 5\%, come il test ES a 8 ritardi (p-value 0.003; Sez.~1). Il test di Jarque--Bera multivariato rifiuta l'ipotesi nulla di normalit\`a (1284.3, 6 g.d.l., p-value $<$0.001), soprattutto per le code spesse dell'equazione del CPI (curtosi 13.0, contro 3 della normale), dovute a pochi trimestri (1948Q4, 1951Q1, 1951Q2 e 2008Q4). Il test ARCH-LM multivariato a 4 ritardi rifiuta l'ipotesi nulla di omoschedasticit\`a condizionale (245.1, 144 g.d.l., p-value $<$0.001), come nel Lab.~2. I test di Johansen e i test LR si basano su una verosimiglianza gaussiana con errori indipendenti: i valori critici e i p-value sono quindi approssimati, anche per il rifiuto di $r=0$ (35.06 contro 31.52).
+
+Il VAR in livelli associato ha ordine $k=5$ e una matrice compagna con 15 autovalori. Due hanno modulo pari a 1 entro la tolleranza numerica ($10^{-6}$), come atteso con $3-r=2$ trend stocastici comuni; il pi\`u grande degli altri ha modulo 0.981, vicino a 1, coerente con un'emivita di circa 34 trimestri. Ripetuto a ogni origine delle previsioni, il controllo d\`a sempre due radici unitarie e le altre con modulo al massimo 0.982; il VAR(3) in differenze del Lab.~4, ristimato alle stesse origini, \`e sempre stabile (modulo massimo 0.889).
+
+\section*{4. Previsioni}
+
+Usiamo le stesse 41 origini del Lab.~4 (2013Q3--2023Q3), gli stessi orizzonti e la stessa regola: a ogni origine ristimiamo i parametri con tutti i dati dal 1947 (expanding window), tenendo fissi $k=5$, la costante non ristretta e $r=1$. Il VECM, riscritto come VAR in livelli, prevede i log-livelli; per VAR(3) e ARIMA riprendiamo le previsioni del Lab.~4. Gli errori $100\,(x_{T+h}-\hat x_{T+h|T})$ sono, circa, scarti percentuali dal livello osservato.
+
+\begin{table}[!t]
+\centering\small
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Tutte le origini ($n=41$)} & \multicolumn{3}{c}{Senza COVID} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Orizzonte & Modello & comp & cpi & prod & comp & cpi & prod \\
+\midrule
+$h=1$ & VECM & 1.177 & 0.499 & \textbf{0.894} & 0.760 & 0.430 & \textbf{0.647} \\
+ & VAR & 1.151 & \textbf{0.498} & 0.895 & 0.750 & \textbf{0.423} & 0.652 \\
+ & ARIMA & \textbf{1.149} & 0.512 & 0.934 & \textbf{0.745} & 0.427 & 0.659 \\
+\addlinespace
+$h=4$ & VECM & 2.096 & \textbf{1.577} & \textbf{1.974} & 1.453 & \textbf{1.563} & \textbf{1.616} \\
+ & VAR & \textbf{2.061} & 1.614 & 2.048 & 1.462 & 1.639 & 1.746 \\
+ & ARIMA & 2.079 & 1.834 & 2.015 & \textbf{1.259} & 1.702 & 1.668 \\
+\addlinespace
+$h=8$ & VECM & 3.154 & \textbf{2.626} & \textbf{2.812} & 2.376 & \textbf{2.720} & \textbf{2.544} \\
+ & VAR & \textbf{3.003} & 2.956 & 3.047 & 2.313 & 2.988 & 2.901 \\
+ & ARIMA & 3.172 & 3.612 & 2.831 & \textbf{1.913} & 3.285 & 2.549 \\
+\bottomrule
+\end{tabular}
+\caption{RMSE delle previsioni dei log-livelli (errori $\times100$) sulle 41 origini del test set, per orizzonte $h$ (trimestri). VECM: $k=5$, $r=1$; VAR: VAR(3) in differenze; ARIMA: benchmark univariati del Lab.~4. In grassetto l'RMSE minore per serie e orizzonte. Senza COVID: escluse le previsioni il cui percorso comprende 2020Q2 o 2020Q3 (39, 36 e 32 previsioni a $h=1$, 4 e 8).}
+\end{table}
+
+\begin{itemize}
+\item A $h=1$ il rapporto fra l'RMSE del VECM e quello del VAR va da 0.999 a 1.022, quello con l'ARIMA da 0.957 a 1.024: con $|\hat\alpha|$ al massimo 0.014, uno scostamento di 10 punti sposta la crescita prevista per il trimestre successivo di al pi\`u 0.14 punti percentuali.
+\item Per il CPI il VECM ha l'RMSE minore a 4 e 8 trimestri, con un vantaggio sul VAR maggiore a $h=8$ (rapporto 0.888) che a $h=4$ (0.977): 2.63 contro 2.96 del VAR e 3.61 dell'ARIMA, cio\`e un errore tipico pi\`u basso di circa 0.3 e 1.0 punti percentuali. \`E coerente con $\hat\alpha$, secondo cui \`e il CPI a reagire allo scostamento.
+\item Per la produttivit\`a il VECM ha l'RMSE minore a 4 e 8 trimestri: a $h=8$ il rapporto \`e 0.923 rispetto al VAR e 0.993 rispetto all'ARIMA (2.81 contro 2.83), che qui \`e un random walk con drift.
+\item Per il compenso l'RMSE minore a 4 e 8 trimestri \`e del VAR; quello del VECM \`e pi\`u alto del 2\% e del 5\%.
+\end{itemize}
+Senza le previsioni che attraversano il COVID il vantaggio del VECM sul CPI resta (rapporto con il VAR 0.910 a $h=8$), mentre per il compenso l'RMSE minore \`e dell'ARIMA a tutti gli orizzonti. Con 41 previsioni, errori sovrapposti a $h=8$ e due episodi eccezionali, senza un test formale non distinguiamo queste differenze dalla variabilit\`a campionaria; l'unico caso con entrambi i rapporti sotto 0.9 \`e il CPI a $h=8$ (0.888 con il VAR, 0.727 con l'ARIMA).
+
+\section*{5. Conclusioni e limiti}
+\begin{itemize}
+\item \textit{Relazione di lungo periodo.} Il test di Johansen indica una relazione di cointegrazione, con $r=1$ scelto al 5\%; il rango per\`o dipende da ritardi e campione, e nel Lab.~5 Engle--Granger non aveva rifiutato l'ipotesi di assenza di cointegrazione. I segni sono quelli attesi: al 5\% non \`e rifiutato un coefficiente unitario per i prezzi (0.93, p-value 0.527), mentre lo \`e per la produttivit\`a (0.52, p-value 0.047); per nessuna delle due \`e rifiutata l'esclusione dalla relazione (p-value 0.061 e 0.222). Il compenso reale sembra quindi crescere meno della produttivit\`a, come nel Lab.~5; pu\`o contribuire anche la differenza fra il CPI e i prezzi dei beni prodotti dalle imprese.
+\item \textit{Aggiustamento.} Gli scostamenti sono corretti soprattutto dal CPI, con un'emivita di circa 8.4 anni; la reazione del compenso ha il segno atteso ma non \`e significativa al 5\%, per la produttivit\`a non ne troviamo evidenza.
+\item \textit{Cosa manca nel VAR in differenze.} Corrisponde a un VECM con $\alpha=0$ (a parit\`a di ritardi delle differenze): descrive soltanto le crescite, non dice se i livelli sono legati a lungo termine n\'e chi corregge gli scostamenti, che in quel modello non vengono riassorbiti.
+\item \textit{Previsioni e complessit\`a.} A 4 e 8 trimestri l'RMSE minore \`e del VECM per CPI e produttivit\`a e del VAR per il compenso; l'unico caso con entrambi i rapporti sotto 0.9 \`e il CPI a $h=8$ (0.888 con il VAR e 0.727 con l'ARIMA). Il VECM ha 44 parametri nelle equazioni (36 in $\Gamma_j$, 3 costanti, 3 in $\alpha$ e 2 liberi in $\beta$) contro i 30 del VAR(3), pi\`u in entrambi i 6 elementi distinti di $\Sigma$: il costo ci sembra giustificato dall'interpretazione (il legame fra i livelli e chi lo ripristina), sul piano previsivo solo per il CPI a $h=8$.
+\end{itemize}
+\textbf{Limiti.} Il limite principale \`e che il rango, da cui dipende l'intero VECM, varia con i ritardi e con il campione iniziale (Sez.~1). Imponendo $r=1$, per $k$ da 4 a 8 i coefficienti restano fra 0.87 e 0.94 (CPI) e fra 0.43 e 0.59 (produttivit\`a). Infine il termine di correzione cresce per oltre vent'anni prima di stabilizzarsi: una relazione costante dal 1947 al 2013 potrebbe riassumere due fasi diverse.
+
+\textbf{Riproducibilit\`a.} Lo script \texttt{lab6/lab6\_vecm.R} genera figure, tabelle e numeri del testo dal dataset e dalle previsioni del Lab.~4.

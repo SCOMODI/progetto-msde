@@ -1,0 +1,19 @@
+\begin{tabular}{lrrrrrrrlrrr}
+\toprule
+ & & & \multicolumn{2}{c}{RMSE} & & \multicolumn{3}{c}{Diebold--Mariano} & \multicolumn{3}{c}{Excluding COVID} \\
+\cmidrule(lr){4-5}\cmidrule(lr){7-9}\cmidrule(lr){10-12}
+Variable & $h$ & $n$ & VAR & ARIMA & Ratio & stat. & p-value & decision & $n$ & Ratio & p-value \\
+\midrule
+Compensation & 1 & 41 & 1.15 & 1.15 & 1.001 & 0.02 & 0.984 & not rej. & 39 & 1.007 & 0.921 \\
+ & 4 & 41 & 2.06 & 2.08 & 0.991 & -0.09 & 0.926 & not rej. & 36 & 1.161 & 0.411 \\
+ & 8 & 41 & 3.00 & 3.17 & 0.947 & -0.39 & 0.701 & not rej. & 32 & 1.209 & 0.102 \\
+\addlinespace
+CPI & 1 & 41 & 0.50 & 0.51 & 0.972 & -0.25 & 0.804 & not rej. & 39 & 0.990 & 0.913 \\
+ & 4 & 41 & 1.61 & 1.83 & 0.880 & -1.65 & 0.107 & not rej. & 36 & 0.963 & 0.656 \\
+ & 8 & 41 & 2.96 & 3.61 & 0.818 & -5.45 & $<$0.001 & rej. & 32 & 0.910 & 0.046 \\
+\addlinespace
+Productivity & 1 & 41 & 0.89 & 0.93 & 0.958 & -1.11 & 0.276 & not rej. & 39 & 0.989 & 0.845 \\
+ & 4 & 41 & 2.05 & 2.01 & 1.017 & 0.22 & 0.828 & not rej. & 36 & 1.047 & 0.706 \\
+ & 8 & 41 & 3.05 & 2.83 & 1.076 & 0.82 & 0.416 & not rej. & 32 & 1.138 & 0.330 \\
+\bottomrule
+\end{tabular}

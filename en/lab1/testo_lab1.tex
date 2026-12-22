@@ -1,0 +1,100 @@
+% Body of Lab 1 (English translation). \labdir: folder of the lab (figures); \tabdir: translated tables.
+
+In this first lab we try to understand which transformations and how many lags are needed to describe our three series. For sources, definitions and for how we turned the CPI from monthly to quarterly we refer to the \textit{data sheet} (\texttt{scheda\_dati\_C.pdf}) and to \texttt{preparazione\_dati.R}.
+
+\section*{1. The data}
+
+The dataset covers 315 quarters, from 1947Q1 to 2025Q3. The dates are consecutive, there are no missing values and all the series are positive. We set aside the last 12 quarters (2022Q4 - 2025Q3) as a test set, but in this lab they will not be used. Everything that follows is therefore estimated on the training set, from 1947Q1 to 2022Q3 (303 quarters).
+
+We work with logarithms, $x_{jt}=\log Z_{jt}$. This is a natural choice for price and quantity indices that grow multiplicatively, and it has an extra advantage for our question: $x_{1t}-x_{2t}$ is directly the log of real compensation. The base 2017\,=\,100 only shifts the intercepts. In the VAR we use $\Delta X_t = 100\,\Delta\log Z_t$, so that each value reads as a quarterly percentage change (not annualized). Multiplying by 100 does not change the matrices $A_j$ defined below. A delicate point is COVID, which with this split falls in the training set. We treat it with two period-specific dummies (Sec.~3), and in the following labs we will compare the forecasts of the model with the dummies and of the one without.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure_en/fig1_serie.pdf}
+\caption{Training set. (a) Log-levels. (b) Log real compensation $x_1-x_2$ and log productivity $x_3$. (c)--(e) Log differences $\times 100$; the dashed line is the mean, the orange lines mark 2020Q2--Q3.}
+\end{figure}
+
+\section*{2. A first exploratory analysis}
+
+Looking at the log-levels (Fig.~1a), the three series rise steadily over the whole period and never return towards a fixed level. The CPI accelerates in the '70s and slows down after the early '80s, and nominal compensation follows a similar pattern. Panel (b) is the one closest to our question. Until the '70s real compensation and productivity grow at roughly the same pace; from then on productivity moves away. By eye, therefore, the relation is not one to one, but this is only a graphical impression to be checked analytically in the next labs.
+
+The differences (Fig.~1c--e) confirm the same picture in terms of means. Nominal compensation grows on average by 1.21\% per quarter and prices by 0.86\%, so real compensation grows by about a third of a percentage point. This is less than productivity, which grows by 0.53\%. The differences also show that variability does not stay constant over time. After 1984 CPI and productivity become much more stable: the standard deviation goes from 0.98 to 0.55 for the CPI and from 1.08 to 0.74 for productivity. Compensation, on the contrary, becomes somewhat more irregular (standard deviation from 0.72 to 0.94), helped by the 2008--09 crisis and by 2020. Some episodes are recognizable at a glance: the inflation caused by the Korean war (1951Q1), the collapse of prices in 2008Q4 and the peak of 2020Q2.
+
+The autocorrelation functions (Fig.~2 and Table~1) point in the same direction. In the log-levels the ACF starts at 0.99 and falls very little: at lag 20 it is still about 0.8. The PACF, instead, has a single spike at lag 1. This is the typical behaviour of non-stationary series. In the differences the three series behave differently from one another.
+\begin{itemize}
+\item \textit{Compensation}: the differences keep a moderate dependence (0.19 at lag 1), which extends over several lags.
+\item \textit{CPI}: inflation remains very persistent (0.72 at lag 1, with a slow decay).
+\item \textit{Productivity}: the differences are almost white noise (Ljung--Box, p-value 0.311).
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure_en/fig2_acf_pacf.pdf}
+\caption{ACF and PACF (lags in quarters, up to 20) of the log-levels and of the differences, training set. Bands $\pm 1.96/\sqrt{T}$.}
+\end{figure}
+
+\begin{table}[!htb]
+\centering\small
+\input{\tabdir tabelle/tab1_acf.tex}
+\caption{Summary of ACF/PACF. ``Last sign. lag'': last lag, between 1 and 12, with the PACF of the differences outside the bands. LB(12): p-value of the Ljung--Box test on the differences.}
+\end{table}
+
+\subsection*{Raw and prewhitened cross-correlations}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure_en/fig4_ccf.pdf}
+\caption{Cross-correlations of the differences, training set. Top: raw CCFs; bottom: CCFs between the residuals of the univariate prewhitening models. For $k>0$ the second series leads the first. Bands $\pm 1.96/\sqrt{T}$, valid only for the prewhitened CCFs.}
+\end{figure}
+
+Before moving to the VAR we looked at how the series move in pairs (Fig.~3). We work on the differences, because on the log-levels the common trends would make the CCF close to 1 at almost all lags. We did not use the ``directional'' prewhitening of transfer functions, which filters both series with the input's model: none of the three variables is exogenous with respect to the others. We prewhitened each series with its own ARMA instead.
+
+The comparison between the two rows of the figure is instructive. The raw CCF between compensation and CPI is positive at all lags (between 0.18 and 0.45) but these could be spurious links due to the autocorrelations within the series. After prewhitening little remains, but it is coherent.
+\begin{itemize}
+\item \textit{Compensation and CPI}: inflation leads compensation by one quarter ($k=1$: 0.22), with a weaker reverse effect ($k=-1$: 0.16).
+\item \textit{Compensation and productivity}: only a modest positive contemporaneous correlation emerges ($k=0$: 0.16), with no lagged dependence.
+\item \textit{CPI and productivity}: inflation leads a contraction of productivity by two quarters ($k=-2$: -0.16); the contemporaneous link collapses (from -0.24 to -0.07), so it may be spurious.
+\end{itemize}
+
+\section*{3. Specification of the VAR}
+
+The model is $\Delta X_t = d_t + \sum_{j=1}^{q} A_j \Delta X_{t-j} + \varepsilon_t$.
+
+To reduce the influence of COVID on the estimates, we add two \textit{impulse dummies}, $D2020Q2_t$ and $D2020Q3_t$. As the name suggests, each equals 1 in its own quarter and 0 elsewhere, and enters all three equations next to the constant: $\Delta X_t = c + \delta_1 D2020Q2_t + \delta_2 D2020Q3_t + \sum_j A_j \Delta X_{t-j} + \varepsilon_t$. The quarters were identified by the residuals of a VAR(3) estimated without dummies. In 2020Q2 they are anomalous in all three equations: $+6.2$ standard deviations for compensation (the most extreme value of the sample), $+4.6$ for productivity and $-3.2$ for the CPI. In 2020Q3 the anomaly concerns only compensation ($-3.0$). Other large residuals, all of the CPI (2008Q4, 1948Q4, 1951Q1), we leave in the model: they are genuine price shocks and are part of the dynamics we want to describe.
+
+For the maximum lag, having about 300 observations, we can afford to look up to two years, $q_{\max}=8$, that is at most 27 parameters for each of the 3 equations of the model (24 lag coefficients, the constant and the two dummies). The information criteria choose different models (Table~2): the AIC chooses $q=3$, while HQ and BIC stop at $q=1$. The result is however stable: widening the maximum lag to 12 we still obtain AIC\,=\,3 and BIC\,=\,1, and the same happens removing the dummies. We recall that information criteria rely on the assumption of normality, but they usually provide valid models even when this is not strictly satisfied.
+
+\medskip
+\begin{minipage}[t]{0.47\textwidth}
+\vspace{0pt}
+\centering\small
+\input{\tabdir tabelle/tab2_criteri.tex}
+\captionof{table}{Information criteria (\texttt{vars} convention: $\log|\hat\Sigma_q|$ + penalty), common effective sample. The minimum is in bold.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+\vspace{0pt}
+\centering\small
+\input{\tabdir tabelle/tab3_confronto.tex}
+\captionof{table}{VAR(1) and VAR(3) estimated on the same effective sample (1948Q1--2022Q3, $T=299$). AIC and BIC $=-2\ell+$ penalty. LR: $H_0$ lags 2 and 3 are zero.}
+\end{minipage}
+
+\section*{4. VAR(1) or VAR(3)?}
+
+We therefore estimated both models on the same sample, from 1948Q1 to 2022Q3 (Table~3). The VAR(3) has 36 parameters (27 lag coefficients, 3 constants and 6 dummy coefficients), against the 18 of the VAR(1) (9, 3 and 6); the 6 distinct elements of $\hat\Sigma$ are not counted, because they are the same in the two models. For the AIC the models are almost indistinguishable (1826.8 against 1831.6), while the BIC, which penalizes each parameter more, clearly prefers the smaller one (1898.2 against 1960.0).
+
+To decide we used the likelihood ratio test, which directly compares the two nested models. The test rejects the hypothesis that lags 2 and 3 are all zero (LR\,=\,39.1 with 18 d.f., p-value 0.003). Moreover, although only moderately, a quick look at the cross-correlation functions of the residuals (not reported here) shows a not entirely satisfactory fit for the VAR(1). This is consistent with what we had seen in the PACFs, where compensation and CPI show dependence beyond the first lag. With 299 observations, 12 parameters per equation are also sustainable. Our provisional choice is therefore the \textbf{VAR(3)}.
+
+As an example we report the equation of nominal hourly compensation. The estimates are OLS, with standard errors in parentheses and $\hat\sigma=0.714$.
+\begin{center}
+\small
+\input{\tabdir tabelle/eq_comp.tex}
+\end{center}
+All the variables are quarterly percentage changes, so the coefficients read in percentage points. The clearest coefficient is the one of the previous quarter's inflation. Holding the other lags fixed, one more point of inflation at time $t-1$ goes with 0.388 more points of nominal compensation growth at time $t$ (p-value $<$0.001). This is consistent with what the plots of the cross-correlations on the prewhitened data suggested. Summing the three CPI lags gives 0.43. In the short run, therefore, nominal compensation seems to adjust to prices only in part. There is also some own persistence: the coefficient of compensation at lag 2 is 0.149 (p-value 0.012). Past productivity counts less. Only the first lag is significant (0.119, p-value 0.024): one more point of productivity growth goes with a little more than a tenth of a point more compensation growth in the following quarter. The sum of the three coefficients is 0.12.
+
+\section*{5. First checks and limits}
+
+The only residuals beyond 4 standard deviations concern the CPI (1948Q4 (cpi), 1951Q1 (cpi), 1951Q2 (cpi), 2008Q4 (cpi)), that is episodes of sudden inflation and deflation. The comparison with the same VAR(3) without dummies confirms the choice of including them. The impulse dummies are clearly significant. At the same time they shift the lag coefficients by at most 0.066: the estimated dynamics does not depend on those two quarters.
+
+The main limit is the length of the sample itself. Over 75 years (from 1947 to 2022) the American economy went through very different phases, so it is hard to think that the parameters remained always the same. Moreover, a VAR estimated on the first differences of the series, by construction, does not see any long-run relations between the levels.
+
+\textbf{Reproducibility.} The script \texttt{lab1/lab1\_VAR.R} generates figures, tables and all the numbers of the text. It also saves models and data, test set included, in \texttt{oggetti/} for the following labs.

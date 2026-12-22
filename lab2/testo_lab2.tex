@@ -1,0 +1,105 @@
+% Corpo del Laboratorio 2.
+
+In questo laboratorio controlliamo se il VAR scelto nel Lab.~1 descrive bene la dinamica delle tre serie e ci chiediamo se il passato di una variabile aiuta a prevedere le altre. Il modello di partenza \`e il VAR(3) sulle variazioni $\Delta X_t = 100\,\Delta\log Z_t$, con costante e dummy impulsive D2020Q2 e D2020Q3, stimato sul training set (1948Q1--2022Q3, $T=299$). Il test set non viene usato: tutte le scelte di questo laboratorio si basano solo sulla diagnostica effettuata sull'insieme di training.\footnote{La stima parte dal 1948Q1 e non dal 1947Q1: si perde un trimestre con le differenze e tre per i ritardi del VAR(3), come nel Lab.~1.}
+
+\section*{1. Dipendenza temporale dei residui}
+
+La Fig.~1 riporta le ACF dei residui di ciascuna equazione (i tre grafici lungo la diagonale) e le CCF fra residui di equazioni diverse (fuori diagonale). Ai ritardi da 1 a 12 solo 6 correlazioni su 108 escono dalle bande $\pm 1.96/\sqrt{T}=\pm 0.113$, cio\`e circa il 5\% che ci si aspetterebbe per puro caso con residui di tipo white noise. Inoltre nessuna supera 0.14 in valore assoluto. Gli sforamenti sono sparsi e senza uno schema riconoscibile: ritardi 7, 10 per il compenso, 3, 8 per il CPI, il ritardo 4 fra compenso e produttivit\`a e il 5 fra CPI e produttivit\`a. Presi uno per uno, quindi, gli sforamenti sono compatibili con la variabilit\`a campionaria; i test formali, che cumulano molti ritardi, danno per\`o un quadro meno netto (v.\ sotto). Le correlazioni contemporanee (lag 0, in grigio) sono invece ben visibili, soprattutto fra compenso e produttivit\`a (0.25), ma sono ammesse dal modello: finiscono nella matrice $\Sigma$ e non nei coefficienti dei ritardi.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure/fig1_acf_residui.pdf}
+\caption{Residui del VAR(3), training set. Righe 1--3: ACF (diagonale, lag 1--12) e CCF fra equazioni (corr$(e_{i,t+k},e_{j,t})$, lag 0--12; i lag negativi sono nel pannello simmetrico). In rosso le correlazioni fuori dalle bande $\pm1.96/\sqrt{T}$; in grigio la correlazione contemporanea. Riga 4: ACF dei residui al quadrato.}
+\end{figure}
+
+I test formali sono riassunti nella Tab.~1. Il Ljung--Box sulle singole equazioni ($H_0$: assenza di autocorrelazione dei residui fino al ritardo $h$; $h-p$ g.d.l., una correzione approssimata per i residui di un VAR) rifiuta per compenso e CPI (p-value 0.006 e 0.016 a $h=12$), non per la produttivit\`a (0.407). I test sul sistema danno un quadro solo un po' pi\`u rassicurante. Il portmanteau corretto ($H_0$: $R_1=\dots=R_h=0$, cio\`e tutte le matrici di correlazione dei residui ai lag da 1 a $h$ sono nulle; $K^2(h-p)$ g.d.l.) non rifiuta al 5\%: il p-value \`e 0.068 a 12 ritardi e 0.064 a 24, e al 10\% entrambi i test rifiuterebbero. Il test LM di Edgerton--Shukur (versione $F$ di Rao) ipotizza invece che i residui seguano a loro volta un VAR e verifica $H_0$: $D_1=\dots=D_h=0$, con $D_i$ la generica matrice dei coefficienti di quel VAR. A 4 ritardi non rifiuta con ampio margine (0.275), a 8 ritardi rifiuta (0.010). Nel complesso l'adattamento \`e accettabile ma non pienamente soddisfacente: resta una dipendenza debole, sparsa fra ritardi diversi e concentrata nelle equazioni di compenso e CPI. Per il VAR(1), al contrario, tutti i test di autocorrelazione rifiutano nettamente (p-value non oltre 0.003), e questo conferma che un solo ritardo non basta.
+
+\begin{table}[!htb]
+\centering\small
+\input{\labdir tabelle/tab1_diagnostica.tex}
+\caption{Diagnostica dei residui. Pannello A: VAR(1) e VAR(3) del Lab.~1 (stesso campione) e VAR(4) stimato su tutto il training. Per ARCH-LM, $H_0$ \`e omoschedasticit\`a condizionale (assenza di effetti ARCH), $\chi^2$ con $4\cdot 6^2=144$ g.d.l. Pannello B: test univariati sul VAR(3); Ljung--Box; asimmetria e curtosi dei residui standardizzati.}
+\end{table}
+
+\section*{2. Stabilit\`a, normalit\`a, ARCH e scelta del modello}
+
+\textbf{Stabilit\`a.} La matrice compagna del VAR(3) ha 9 autovalori, tutti con modulo minore di uno. Il pi\`u grande \`e reale e vale 0.884; gli altri non superano 0.482. Il processo \`e quindi stazionario, ma con una componente piuttosto persistente, coerente con la lenta decadenza dell'inflazione vista nel Lab.~1.
+
+\textbf{Normalit\`a.} Il Jarque--Bera multivariato rifiuta in modo netto, con quasi tutto il contributo proveniente dalla curtosi. Il responsabile principale \`e il CPI, probabilmente a causa degli shock di prezzo del 1948--51 e del 2008Q4 che nel Lab.~1 avevamo deciso di lasciare nel modello. Anche il compenso ha code pi\`u spesse della normale, mentre per la produttivit\`a la normalit\`a non \`e rifiutata. Il QQ-plot (Fig.~2, riga 2) mostra che la deviazione dalla normale \`e concentrata in pochi trimestri: nella parte centrale i quantili del CPI sono allineati alla bisettrice, mentre la coda sinistra se ne stacca nettamente. Per il compenso le code si allontanano in misura minore, mentre la produttivit\`a resta quasi sulla retta. Dunque l'ipotesi di normalit\`a dei residui appare tutto sommato credibile, almeno come ipotesi di lavoro, al netto di alcune osservazioni anomale.
+
+\textbf{ARCH.} Il test ARCH-LM multivariato a 4 ritardi rifiuta l'ipotesi nulla di omoschedasticit\`a condizionale. Abbiamo scelto 4 ritardi perch\'e corrispondono a un anno di dati trimestrali. Sulle singole equazioni l'effetto \`e forte per il compenso, al limite per il CPI e assente a 4 ritardi per la produttivit\`a. L'ultima riga della Fig.~1 lo mostra con l'ACF dei residui al quadrato, mentre la prima riga della Fig.~2 fa vedere da dove nasce: la varianza dei residui cambia nel tempo, ma in modo diverso per ciascuna serie. Per il CPI \`e concentrata in pochi episodi (1948--51, anni '70, 2008--09), per il compenso aumenta dagli anni 2000, mentre per la produttivit\`a si riduce stabilmente dopo il 1984. Pi\`u che a un meccanismo ARCH in senso stretto, il rifiuto sembra dovuto a regimi ed episodi di volatilit\`a diversi, coerentemente con quanto osservato nel Lab.~1.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure/fig2_residui_qq.pdf}
+\caption{Residui standardizzati del VAR(3). Riga 1: residui nel tempo, con bande $\pm2$ (tratteggio) e $\pm3$ (punteggiato); linee verticali al 1984 e al 2008Q4; etichettati i trimestri con $|z_t|>3.5$. Riga 2: QQ-plot contro la normale standard.}
+\end{figure}
+
+\textbf{Conseguenze.} N\'e la non normalit\`a n\'e l'ARCH rendono distorte le stime OLS dei coefficienti, che restano consistenti. Con $T=299$ i test asintotici restano utilizzabili, ma con due cautele. La prima: gli errori standard OLS e i test $F$, compresi quelli di Granger, assumono residui omoschedastici e non autocorrelati, e qui nessuna delle due ipotesi regge del tutto. Benché esistano metodi per la stima robusta delle covarianze, verificare se le conclusioni sarebbero differenti esula dallo scopo di questo laboratorio. La seconda: gli intervalli di previsione basati sulla normale sottostimeranno le code. Anche i test LM di autocorrelazione tendono a rifiutare troppo spesso in presenza di eteroschedasticit\`a, e questo pu\`o spiegare in parte il rifiuto a 8 ritardi.
+
+\textbf{Scelta del modello.} La dipendenza residua emersa nella Sez.~1 (LM a 8 ritardi e Ljung--Box per compenso e CPI) potrebbe indicare che tre ritardi non bastano a catturare la dinamica. La soluzione naturale sarebbe quella di espandere il modello, e per questo abbiamo stimato anche un VAR(4) (Tab.~1). Tuttavia il ritardo aggiuntivo, che costa tre parametri per equazione, non risolve ancora il problema: il VAR(4) migliora il portmanteau ma l'LM a 8 ritardi rifiuta ancora. Abbiamo poi stimato i VAR($q$) da 1 a 8 ritardi su un campione comune che parte dal 1949Q2 ($T=294$). Su questo campione il VAR(3) supera i test di sistema (portmanteau 0.171, LM a 8 ritardi 0.113), mentre l'LM a 8 ritardi rifiuta per gli ordini $q=1,2,5,7,8$ del VAR. A livello di sistema, quindi, la dipendenza residua non diminuisce in modo sistematico aumentando $q$ e dipende molto dai primi anni del dopoguerra. Fa eccezione l'equazione del compenso: il suo Ljung--Box rifiuta anche su questo campione (0.007) e smette di farlo solo per $q=7,8$, ordini che richiederebbero almeno 24 parametri per equazione, contro 12, senza superare l'LM a 8 ritardi. Nel complesso la dipendenza residua non sembra dovuta a una dinamica mancante che potrebbe essere catturata da un modello che includa pi\`u ritardi, ma a pochi trimestri anomali e alla varianza non costante. \textbf{Confermiamo quindi il VAR(3)}, con 12 parametri per equazione.
+
+\section*{3. Granger nel sistema a tre variabili}
+
+Per ciascuna variabile verifichiamo se i suoi tre ritardi contribuiscono congiuntamente alle equazioni delle altre due. Per il compenso, per esempio, $H_0$ \`e che i 6 coefficienti di $\Delta comp_{t-1},\Delta comp_{t-2},\Delta comp_{t-3}$ nelle equazioni di \textit{cpi} e \textit{prod} siano tutti nulli. Usiamo \texttt{causality()} di \texttt{vars}, che restituisce una statistica $F(6,861)$ (Tab.~2).
+
+Il CPI e il compenso hanno un contributo predittivo verso almeno una delle altre due variabili, mentre la produttivit\`a no. Tutti e tre i test di causalit\`a istantanea rifiutano: c'\`e correlazione tra i residui nello stesso trimestre.
+
+\section*{4. Sei direzioni: sistema e coppie a confronto}
+
+Per la direzione $x_j\to x_i$ testiamo $H_0$: i tre coefficienti dei ritardi di $x_j$ nell'equazione di $x_i$ sono nulli. Nel VAR trivariato il test \`e un test di Wald in forma $F(3,287)$ sull'equazione di $x_i$, che contiene anche i ritardi della terza variabile. Nell'analisi bivariata stimiamo un VAR(3) sulla sola coppia, con la stessa costante, le stesse dummy e lo stesso campione ($F(3,290)$). In questo modo l'unica differenza rispetto al sistema \`e l'esclusione della terza variabile. In entrambi i casi usiamo $p=3$ ritardi (Tab.~3).
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{llrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Granger} & \multicolumn{2}{c}{Istantanea} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Causa & $H_0$ & $F$ & g.d.l. & p-value & $\chi^2(2)$ & p-value \\
+\midrule
+Compenso & comp non $\to$ (cpi, prod) & 2.97 & (6, 861) & 0.007 & 23.7 & $<$0.001 \\
+CPI & cpi non $\to$ (comp, prod) & 9.86 & (6, 861) & $<$0.001 & 11.6 & 0.003 \\
+Produttivit\`a & prod non $\to$ (comp, cpi) & 1.33 & (6, 861) & 0.240 & 23.6 & $<$0.001 \\
+\bottomrule
+\end{tabular}
+\caption{Test congiunti nel VAR(3) trivariato. Granger, $H_0$: i ritardi della variabile ``causa'' hanno coefficienti nulli nelle equazioni delle altre due. Istantanea, $H_0$: correlazione contemporanea nulla fra il residuo della variabile e quelli delle altre due, ce lo aspettiamo essendo un VAR in forma ridotta.}
+\end{table}
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Trivariato VAR(3)} & \multicolumn{2}{c}{Bivariato VAR(3)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Direzione & $F$ & p-value & $F$ & p-value \\
+\midrule
+comp $\to$ cpi & 4.41 & 0.005 & 5.12 & 0.002 \\
+comp $\to$ prod & 1.04 & 0.375 & 2.18 & 0.090 \\
+cpi $\to$ comp & 10.28 & $<$0.001 & 10.00 & $<$0.001 \\
+cpi $\to$ prod & 5.15 & 0.002 & 6.38 & $<$0.001 \\
+prod $\to$ comp & 1.93 & 0.125 & 1.59 & 0.192 \\
+prod $\to$ cpi & 0.75 & 0.524 & 1.40 & 0.244 \\
+\bottomrule
+\end{tabular}
+\caption{Causalit\`a di Granger per direzione, VAR(3). Trivariato: si controlla anche per il passato della terza variabile; bivariato: la terza variabile \`e esclusa.}
+\end{table}
+
+A livello del 5\% le decisioni sono identiche nel sistema e nelle coppie.
+\begin{itemize}
+\item \textbf{CPI $\leftrightarrow$ compenso}: la relazione va in entrambe le direzioni, con p-value sempre $<0.01$.
+\item \textbf{CPI $\to$ produttivit\`a}: il test rifiuta sia nel sistema sia nella coppia.
+\item \textbf{La produttivit\`a non anticipa n\'e il compenso n\'e il CPI}: nel sistema i p-value sono $>0.10$.
+\end{itemize}
+
+Il ruolo della terza variabile si vede soprattutto per compenso $\to$ produttivit\`a. Nella coppia c'\`e un segnale debole (0.090), che nel sistema scompare (0.375) quando entra il passato dell'inflazione. L'informazione del compenso passato sulla produttivit\`a \`e quindi in gran parte la stessa gi\`a contenuta nel CPI. Anche per produttivit\`a $\to$ CPI il p-value sale, da 0.244 a 0.524. Il test congiunto del compenso (Tab.~2) rifiuta quindi solo grazie alla direzione verso il CPI, mentre quello del CPI \`e sostenuto da entrambe le direzioni.
+
+\section*{5. Interpretazione e limiti}
+
+Il VAR \`e stimato sulle differenze, per cui le conclusioni riguardano i \emph{tassi di crescita} trimestrali: crescita del compenso nominale, inflazione e crescita della produttivit\`a. Il quadro che emerge ha l'inflazione al centro. L'inflazione passata aiuta a prevedere la crescita del compenso: nell'equazione del compenso la somma dei tre coefficienti dell'inflazione \`e 0.43, quindi nel breve periodo, a parit\`a degli altri ritardi, il compenso si adegua ai prezzi solo in parte, come gi\`a visto nel Lab.~1. Vale anche il contrario, con un effetto pi\`u debole: un compenso che cresce pi\`u in fretta anticipa pi\`u inflazione (somma 0.20), in linea con un meccanismo salari--prezzi in entrambe le direzioni. Proprio per questo feedback le somme non misurano l'effetto cumulato di lungo periodo. L'inflazione passata anticipa inoltre una crescita della produttivit\`a \emph{pi\`u bassa} (somma -0.33).
+
+La produttivit\`a, invece, non aggiunge informazione sul futuro di salari e prezzi. Nel breve periodo la crescita del compenso nominale segue i prezzi pi\`u che la produttivit\`a. Il legame fra compenso e produttivit\`a si vede piuttosto nello stesso trimestre: la correlazione dei residui \`e 0.25, la pi\`u alta del sistema. Una possibile spiegazione \`e che le ore lavorate sono al denominatore di entrambe le serie, per cui uno shock sulle ore le muove insieme contemporaneamnte. Questa correlazione contemporanea non dice nulla sulla direzione.
+
+Si ricordi infine che la causalit\`a di Granger indica informazione predittiva aggiuntiva \emph{in questo modello}, non un effetto causale economico, e anche un mancato rifiuto non prova che il legame sia assente. L'insieme informativo \`e infatti solo il passato delle serie considerate: una variabile omessa (petrolio, politica monetaria, disoccupazione) pu\`o generare causalit\`a spuria o nasconderne una reale.
+
+\textbf{Limiti.} Il limite principale \`e che un VAR in differenze non vede eventuali relazioni di lungo periodo fra i livelli.
+
+\textbf{Riproducibilit\`a.} Lo script \texttt{lab2/lab2\_granger.R} parte dagli oggetti salvati dal Lab.~1 in \texttt{oggetti/} e genera le figure, le tabelle e tutti i numeri del testo (\texttt{lab2/tabelle/numeri.tex}).

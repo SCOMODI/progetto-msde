@@ -1,0 +1,101 @@
+% Corpo del Laboratorio 1. Si compila da solo (lab1/report_lab1.tex) o dentro il documento unico.
+% \labdir e' il percorso della cartella del laboratorio, definito dal file che include questo testo.
+
+In questo primo laboratorio cerchiamo di capire quali trasformazioni e quanti ritardi servono per descrivere le nostre tre serie. Per fonti, definizioni e per come abbiamo portato il CPI da mensile a trimestrale rimandiamo alla \textit{scheda dati} e a \texttt{preparazione\_dati.R}.
+
+\section*{1. I dati}
+
+Il dataset copre 315 trimestri, dal 1947Q1 al 2025Q3. Le date sono consecutive, non ci sono valori mancanti e tutte le serie sono positive. Abbiamo tenuto da parte gli ultimi 12 trimestri (2022Q4 - 2025Q3) come test set, ma in questo laboratorio non verranno utilizzati. Tutto quello che segue \`e quindi stimato sul training set, da 1947Q1 a 2022Q3 (303 trimestri).
+
+Lavoriamo con i logaritmi, $x_{jt}=\log Z_{jt}$. \`E una scelta naturale per indici di prezzi e di quantit\`a che crescono in modo moltiplicativo, e ha un vantaggio in pi\`u per la nostra domanda: $x_{1t}-x_{2t}$ \`e direttamente il log del compenso reale. La base 2017\,=\,100 sposta soltanto le intercette. Nel VAR usiamo $\Delta X_t = 100\,\Delta\log Z_t$, cos\`i ogni valore si legge come una variazione percentuale trimestrale (non annualizzata). Moltiplicare per 100 non cambia le matrici $A_j$ definite in seguito. Un punto delicato \`e il COVID, che con questa divisione cade nel training. Lo trattiamo con due dummy specifiche per periodo (sez.~3), e nei laboratori successivi confronteremo le previsioni del modello con le dummy e di quello senza.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure/fig1_serie.pdf}
+\caption{Training set. (a) Log-livelli. (b) Log compenso reale $x_1-x_2$ e log produttivit\`a $x_3$. (c)--(e) Differenze logaritmiche $\times 100$; la linea tratteggiata \`e la media, le linee arancioni segnano 2020Q2--Q3.}
+\end{figure}
+
+\section*{2. Una prima analisi esplorativa}
+
+Guardando i log-livelli (Fig.~1a), le tre serie salgono in modo regolare per tutto il periodo e non tornano mai verso un livello fisso. Il CPI accelera negli anni '70 e rallenta dopo i primi anni '80, e il compenso nominale ha un andamento simile. Il pannello (b) \`e quello pi\`u vicino alla nostra domanda. Fino agli anni '70 compenso reale e produttivit\`a crescono pi\`u o meno allo stesso ritmo; da l\`i in poi la produttivit\`a si allontana. A occhio, quindi, il legame non \`e uno a uno, ma \`e solo un'impressione grafica da verificare analiticamente nei prossimi laboratori.
+
+Le differenze (Fig.~1c--e) confermano la stessa in in termini di medie. Il compenso nominale cresce in media dell'1.21\% a trimestre e i prezzi dello 0.86\%, quindi il compenso reale cresce di circa un terzo di punto percentuale. \`E meno della produttivit\`a, che cresce dello 0.53\%. Le differenze mostrano anche che la variabilit\`a non resta costante nel tempo. Dopo il 1984 CPI e produttivit\`a diventano molto pi\`u stabili: la deviazione standard passa da 0.98 a 0.55 per il CPI e da 1.08 a 0.74 per la produttivit\`a. Il compenso, al contrario, diventa un po' pi\`u irregolare (deviazione standard da 0.72 a 0.94), complici la crisi del 2008--09 e il 2020. Si riconoscono a colpo d'occhio alcuni episodi: l'inflazione causata dalla guerra di Corea (1951Q1), il crollo dei prezzi del 2008Q4 e il picco del 2020Q2.
+
+Le funzioni di autocorrelazione (Fig.~2 e Tab.~1) vanno nella stessa direzione. Nei log-livelli l'ACF parte da 0.99 e scende pochissimo: al lag 20 vale ancora circa 0.8. La PACF, invece, ha un unico picco al lag 1. \`E il comportamento tipico di serie non stazionarie. Nelle differenze le tre serie si comportano in modo diverso tra loro.
+\begin{itemize}
+\item \textit{Compenso}: le differenze conservano una dipendenza moderata (0.19 al lag 1), che si estende per diversi ritardi.
+\item \textit{CPI}: l'inflazione resta molto persistente (0.72 al lag 1, con un decadimento lento).
+\item \textit{Produttivit\`a}: le differenze sono quasi un rumore bianco (Ljung--Box, p-value 0.311).
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure/fig2_acf_pacf.pdf}
+\caption{ACF e PACF (lag in trimestri, fino a 20) dei log-livelli e delle differenze, training set. Bande $\pm 1.96/\sqrt{T}$.}
+\end{figure}
+
+\begin{table}[!htb]
+\centering\small
+\input{\labdir tabelle/tab1_acf.tex}
+\caption{Sintesi di ACF/PACF. ``Ultimo lag sign.'': ultimo ritardo, fra 1 e 12, con PACF delle differenze fuori dalle bande. LB(12): p-value del test di Ljung--Box sulle differenze.}
+\end{table}
+
+\subsection*{Cross-correlazioni grezze e sbiancate}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure/fig4_ccf.pdf}
+\caption{Cross-correlazioni delle differenze, training set. In alto CCF grezze, in basso CCF fra i residui dei modelli univariati di sbiancamento. Per $k>0$ la seconda serie anticipa la prima. Bande $\pm 1.96/\sqrt{T}$, valide solo per le CCF sbiancate.}
+\end{figure}
+
+Prima di passare al VAR abbiamo guardato come le serie si muovono a coppie (Fig.~3). Lavoriamo sulle differenze, perch\'e sui log-livelli i trend comuni renderebbero la CCF vicina a 1 a quasi tutti i lag. Non abbiamo usato lo sbiancamento ``direzionale'' delle funzioni di trasferimento, che filtra entrambe le serie con il modello dell'input: nessuna delle tre variabili \`e esogena rispetto alle altre. Abbiamo invece sbiancato ciascuna serie con un proprio ARMA.
+
+Il confronto fra le due righe della figura \`e istruttivo. La CCF grezza fra compenso e CPI \`e positiva a tutti i lag (fra 0.18 e 0.45) ma potrebbero essere legami spuri dovuti alle autocorrelazioni interne alle serie. Dopo lo sbiancamento resta poco, ma \`e coerente.
+\begin{itemize}
+\item \textit{Compenso e CPI}: l'inflazione anticipa il compenso a un trimestre ($k=1$: 0.22), con un effetto inverso pi\`u debole ($k=-1$: 0.16).
+\item \textit{Compenso e produttivit\`a}: emerge solo una modesta correlazione contemporanea positiva ($k=0$: 0.16), senza dipendenze ritardate.
+\item \textit{CPI e produttivit\`a}: l'inflazione anticipa di due trimestri una contrazione della produttivit\`a ($k=-2$: -0.16); il legame contemporaneo collassa (da -0.24 a -0.07), che potrebbe quindi essere spurio.
+\end{itemize}
+
+\section*{3. Specificazione del VAR}
+
+Il modello \`e $\Delta X_t = d_t + \sum_{j=1}^{q} A_j \Delta X_{t-j} + \varepsilon_t$.
+
+Per ridurre l'influenza del COVID sulle stime, aggiungiamo due \textit{dummy impulsive}, $D2020Q2_t$ e $D2020Q3_t$. Come suggerisce il nome, ciascuna vale 1 nel proprio trimestre e 0 altrove, ed entra in tutte e tre le equazioni accanto alla costante: $\Delta X_t = c + \delta_1 D2020Q2_t + \delta_2 D2020Q3_t + \sum_j A_j \Delta X_{t-j} + \varepsilon_t$. A individuare i trimestri sono stati i residui di un VAR(3) stimato senza dummy. Nel 2020Q2 sono anomali in tutte e tre le equazioni: $+6.2$ deviazioni standard per il compenso (il valore pi\`u estremo del campione), $+4.6$ per la produttivit\`a e $-3.2$ per il CPI. Nel 2020Q3 l'anomalia riguarda solo il compenso ($-3.0$). Altri residui grandi, tutti del CPI (2008Q4, 1948Q4, 1951Q1), li lasciamo nel modello: sono veri shock di prezzo e fanno parte della dinamica che vogliamo descrivere.
+
+Per il ritardo massimo, avendo circa 300 osservazioni, possiamo permetterci di guardare fino a due anni, $q_{\max}=8$, cio\`e al massimo 27 parametri per ciascuna delle 3 equazioni del modello (24 coefficienti dei ritardi, la costante e le due dummy). I criteri d'informazione scelgono modelli diversi (Tab.~2): l'AIC sceglie $q=3$, mentre HQ e BIC si fermano a $q=1$. Il risultato per\`o \`e stabile: allargando il ritardo massimo a 12 otteniamo ancora AIC\,=\,3 e BIC\,=\,1, e lo stesso accade togliendo le dummy. Ricordiamo che i criteri informativi si basano sull'assunzione di normalit\`a, ma solitamente forniscono modelli validi anche se questa non \`e strettamente verificata.
+
+\medskip
+\begin{minipage}[t]{0.47\textwidth}
+\vspace{0pt}
+\centering\small
+\input{\labdir tabelle/tab2_criteri.tex}
+\captionof{table}{Criteri informativi (convenzione \texttt{vars}: $\log|\hat\Sigma_q|$ + penalit\`a), campione effettivo comune. In grassetto il minimo.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+\vspace{0pt}
+\centering\small
+\input{\labdir tabelle/tab3_confronto.tex}
+\captionof{table}{VAR(1) e VAR(3) stimati sullo stesso campione effettivo (1948Q1--2022Q3, $T=299$). AIC e BIC $=-2\ell+$ penalit\`a. LR: $H_0$ ritardi 2 e 3 nulli.}
+\end{minipage}
+
+\section*{4. VAR(1) o VAR(3)?}
+
+Abbiamo quindi stimato entrambi i modelli sullo stesso campione, dal 1948Q1 al 2022Q3 (Tab.~3). Il VAR(3) ha 36 parametri (27 coefficienti dei ritardi, 3 costanti e 6 coefficienti delle dummy), contro i 18 del VAR(1) (9, 3 e 6); i 6 elementi distinti di $\hat\Sigma$ non sono contati, perch\'e sono gli stessi nei due modelli. Per l'AIC i modelli sono quasi indistinguibili (1826.8 contro 1831.6), mentre il BIC, che penalizza di pi\`u ogni parametro, preferisce nettamente quello pi\`u piccolo (1898.2 contro 1960.0).
+
+Per decidere abbiamo usato il test del rapporto di verosimiglianza, che confronta direttamente i due modelli annidati. Il test rifiuta l'ipotesi che i ritardi 2 e 3 siano tutti nulli (LR\,=\,39.1 con 18 g.d.l., p-value 0.003). Inoltre, sebbene in modo moderato, da un'analisi rapida delle funzioni di cross-correlazione dei residui (qui non riportata), si nota un adattamento non del tutto soddisfacente per il modello VAR(1). \`E coerente con quanto avevamo visto nelle PACF, dove compenso e CPI mostrano dipendenza oltre il primo ritardo. Con 299 osservazioni, inoltre, 12 parametri per equazione restano sostenibili. La nostra scelta provvisoria \`e quindi il \textbf{VAR(3)}.
+
+Come esempio riportiamo l'equazione del compenso orario nominale. Le stime sono OLS, con gli errori standard tra parentesi e $\hat\sigma=0.714$.
+\begin{center}
+\small
+\input{\labdir tabelle/eq_comp.tex}
+\end{center}
+Tutte le variabili sono variazioni percentuali trimestrali, quindi i coefficienti si leggono in punti percentuali. Il coefficiente pi\`u netto \`e quello dell'inflazione del trimestre precedente. A parit\`a degli altri ritardi, un punto in pi\`u di inflazione al tempo $t-1$ si accompagna a 0.388 punti in pi\`u di crescita del compenso nominale al tempo $t$ (p-value $<$0.001). Questo \`e coerente con quanto suggerito dai grafici sulle cross-correlazioni sui dati sbiancati. Sommando i tre ritardi del CPI si arriva a 0.43. Nel breve periodo, quindi, il compenso nominale sembra adeguarsi ai prezzi solo in parte. C'\`e anche un po' di persistenza propria: il coefficiente del compenso al lag 2 vale 0.149 (p-value 0.012). La produttivit\`a passata conta meno. Solo il primo ritardo \`e significativo (0.119, p-value 0.024): un punto in pi\`u di crescita della produttivit\`a si accompagna a poco pi\`u di un decimo di punto in pi\`u di crescita del compenso nel trimestre successivo. La somma dei tre coefficienti \`e 0.12.
+
+\section*{5. Primi controlli e limiti}
+
+Gli unici residui oltre le 4 deviazioni standard riguardano il CPI (1948Q4 (cpi), 1951Q1 (cpi), 1951Q2 (cpi), 2008Q4 (cpi)), cio\`e episodi di inflazione e deflazione improvvisa. Il confronto con lo stesso VAR(3) senza dummy conferma la scelta di includerle. Le dummy impulsive sono nettamente significative. Al tempo stesso spostano i coefficienti dei ritardi al massimo di 0.066: la dinamica stimata non dipende da quei due trimestri.
+
+Il limite principale \`e la lunghezza stessa del campione. In 75 anni (dal 1947 al 2022) l'economia americana ha attraversato fasi molto diverse, per cui \`e difficile pensare che i parametri siano rimasti sempre gli stessi. Inoltre, un VAR stimato sulle prime differenze delle serie, per costruzione, non vede eventuali relazioni di lungo periodo fra i livelli.
+
+\textbf{Riproducibilit\`a.} Lo script \texttt{lab1/lab1\_VAR.R} genera figure, tabelle e tutti i numeri del testo. Salva inoltre modelli e dati, test set compreso, in \texttt{oggetti/} per i laboratori successivi.

@@ -1,0 +1,19 @@
+% Introduzione al progetto (documento unico).
+
+Questo documento raccoglie i sei laboratori del progetto del corso di Modelli statistici per dati economici, svolto dal gruppo \textit{Scomodi}. Il progetto studia tre serie trimestrali degli Stati Uniti per il settore \textit{nonfarm business}: il compenso orario nominale, l'indice dei prezzi al consumo (CPI) e la produttivit\`a oraria, dal 1947Q1 al 2025Q3 (315 trimestri). I dati provengono da FRED; fonti, definizioni e il passaggio del CPI da mensile a trimestrale sono descritti nella \textit{scheda dati} (\texttt{scheda\_dati\_C.pdf}) e in \texttt{preparazione\_dati.R}.
+
+\textbf{La domanda.} Il filo conduttore \`e una domanda semplice: il compenso reale, cio\`e il compenso nominale deflazionato con il CPI, segue la produttivit\`a? In termini dei log delle tre serie, ci chiediamo se la combinazione $\textit{comp}-\textit{cpi}-\textit{prod}$ si comporti in modo stazionario, cio\`e se nel lungo periodo salari reali e produttivit\`a crescano insieme, e come le tre variabili si influenzino nel breve periodo: quali anticipano le altre, come reagiscono a uno shock e quanto sia possibile prevederle.
+
+\textbf{Come procede il lavoro.} I laboratori si susseguono, e ciascuno usa i risultati del precedente.
+\begin{itemize}
+\item \textit{Lab.~1}: analisi esplorativa, scelta della trasformazione (differenze dei logaritmi) e specificazione e stima del VAR in differenze.
+\item \textit{Lab.~2}: diagnostica dei residui del VAR e test di causalit\`a di Granger.
+\item \textit{Lab.~3}: funzioni di risposta all'impulso e scomposizione della varianza dell'errore di previsione, con due diversi ordinamenti delle variabili.
+\item \textit{Lab.~4}: confronto delle previsioni del VAR con tre benchmark univariati (ARIMA), da origini successive e con il test di Diebold--Mariano.
+\item \textit{Lab.~5}: test di radice unitaria, ordine di integrazione delle serie e cointegrazione con la procedura di Engle--Granger.
+\item \textit{Lab.~6}: procedura di Johansen, modello a correzione dell'errore (VECM) e confronto finale con il VAR in differenze.
+\end{itemize}
+
+\textbf{Una scelta che cambia lungo il percorso.} Nei Lab.~1--3 gli ultimi 12 trimestri (2022Q4--2025Q3) sono tenuti da parte come test set e non vengono usati; il training set arriva quindi al 2022Q3. Dal Lab.~4, per valutare previsioni fino a due anni, il test set viene allargato a 48 trimestri (2013Q4--2025Q3) e il training set si ferma al 2013Q3 (267 trimestri); da allora le dummy per il COVID non servono pi\`u, perch\'e quei trimestri cadono nel test set. Questa divisione resta la stessa nei Lab.~5 e 6. I numeri dei primi tre laboratori, stimati su un campione pi\`u lungo, non sono quindi direttamente confrontabili con quelli degli ultimi tre.
+
+\textbf{Organizzazione del documento.} Ogni laboratorio \`e riportato nella forma in cui lo abbiamo consegnato, con la propria numerazione di sezioni, tabelle e figure; i rimandi del tipo ``Lab.~4, Sez.~3'' si riferiscono ai capitoli di questo documento. Le conclusioni generali chiudono il lavoro. Il codice R che produce figure, tabelle e numeri di ciascun laboratorio \`e nella cartella del laboratorio, e il \texttt{README} spiega come riprodurre i risultati.

@@ -1,0 +1,160 @@
+% Body of Lab 6 (English translation).
+
+The question of this lab is whether a long-run relation exists among nominal hourly compensation, consumer prices and hourly productivity, which variables correct the deviations from it, and whether an error correction model (VECM) improves the interpretation or the forecasts with respect to the VAR in differences. The variables are $X_t=100\log Z_t$ (\textit{comp}, \textit{cpi}, \textit{prod}). As in Labs.~4 and 5, lags, deterministic terms and rank are chosen on the training set alone (1947Q1--2013Q3, 267 quarters); the last 48 quarters serve only for the forecasting comparison.
+
+\section*{1. Choice of the model}
+
+\textbf{Starting point.} In Lab.~5 the results of the ADF and KPSS tests were compatible with the I(1) hypothesis for CPI and productivity and ambiguous for compensation, which we treat as I(1) as agreed with the instructor. Engle--Granger had not rejected the null hypothesis of no cointegration with any dependent variable; with three series, however, there can be up to two relations and a single regression does not establish their number. We therefore determine the rank $r$ with the Johansen procedure, based on the whole system.
+
+\textbf{Lags.} On the log-levels of the training set the AIC chooses a VAR in levels of order $k=4$, the BIC $k=2$, but the information criterion is not enough: the residuals must be approximately white noise. With $k=4$, that is with three lags of the differences as in the VAR(3), the portmanteau at 12 lags (PT(12)), the Edgerton--Shukur LM test at 4 lags (ES(4)) and the Ljung--Box of the compensation equation reject at 5\% the null hypothesis of no autocorrelation (p-value 0.022, 0.010 and 0.029; Table~1B); with $k=2$ the p-values are even lower. With $k=5$ neither the Ljung--Box, in any equation (p-value 0.118, 0.199 and 0.856), nor the portmanteau at 16 lags (0.117) rejects it; PT(12) and ES(4) reject it at 5\% (0.049 and 0.044). Increasing $k$ does not solve it: with 6 and 7 PT(12) still rejects; with 8, at the price of 9 more coefficients per equation, the tests of Table~1B do not reject, but the ES test at 8 lags, already used in Lab.~2, rejects for every $k$ from 2 to 8 (p-value 0.003 with $k=5$, $<$0.001 with $k=8$). We therefore choose $k=5$, that is a VECM with 4 lags of the differences, estimated from 1948Q2 ($T=262$); the choice affects the rank (Sec.~5).
+
+\textbf{Deterministic terms.} Since the log-levels grow in an approximately linear way (Labs.~1 and 5), the model must generate a linear trend in the levels. We estimate
+\[
+\Delta X_t=\alpha\beta'X_{t-1}+\sum_{j=1}^{4}\Gamma_j\,\Delta X_{t-j}+\mu+\varepsilon_t,
+\]
+where $\varepsilon_t$ is a white noise with covariance $\Sigma$, the constant $\mu$ is unrestricted and there are no restricted deterministic terms ($d_t=\mu$ and $D_{tr}$ absent in the notation of the assignment). Two LR tests, conditional on $r=1$, support this choice. The first rejects the null hypothesis that the constant is restricted to the cointegrating relation, that is that the data have no linear trend (LR\,=\,14.82, 2 d.f., p-value $<$0.001). The second does not reject at 5\% the null hypothesis that the coefficient of a trend restricted to the relation is zero (LR\,=\,3.45, 1 d.f., p-value 0.063).
+
+\textbf{Rank.} The trace test rejects $H_0\colon r=0$ at 5\% (35.06 against 31.52) and does not reject $H_0\colon r\le1$ (12.78 against 17.95). The maximum eigenvalue test leads to the same conclusion (22.28 against 21.07 and 11.71 against 14.90). We therefore choose $r=1$: one cointegrating relation and $3-r=2$ common stochastic trends. The evidence is however not clear-cut (Table~1B): for $k$ from 2 to 7 the trace always chooses $r=1$, but the maximum eigenvalue does not reject $r=0$ with $k=4$ and $k=6$, and with $k=8$ neither of the two tests rejects it. The rows of the table, however, do not use the same sample, which with order $k$ starts $k$ quarters after 1947Q1 ($T=267-k$): the result with $k=8$ also reflects the exclusion of the quarters 1948Q2--1948Q4; indeed, with the effective sample from 1949Q1 the trace does not reject $r=0$ even with $k=5$ (27.38 against 31.52). With the restricted constant, excluded by the previous test, the rank would be 2; with the restricted trend it would remain 1.
+
+\section*{2. Long and short run}
+
+\textbf{Cointegrating relation.} Normalizing $\beta$ on compensation, the estimated relation is
+\[
+\textit{comp}_t=0.93\,\textit{cpi}_t+0.52\,\textit{prod}_t+c+\eta_t,\qquad \eta_t\ \text{stationary (with } r=1),
+\]
+where the constant $c$ is not estimated separately, because with the unrestricted constant it merges into $\mu$. In the long run, a price level 1\% higher is associated with a nominal compensation 0.93\% higher, a productivity 1\% higher with a compensation 0.52\% higher. This is an estimated relation, not a causal effect: the three variables are endogenous and the relation describes how they move together. The combination $\hat\beta'X_t=\textit{comp}_t-0.93\,\textit{cpi}_t-0.52\,\textit{prod}_t$ is, up to the constant $c$, the error correction term: the higher it is, the more
+
+\begin{table}[!t]
+\centering\small
+\begin{tabular}{lrrrlrrl}
+\multicolumn{8}{l}{\textit{A. Johansen test, $k=5$, unrestricted constant}}\\
+\toprule
+ & & \multicolumn{3}{c}{Trace} & \multicolumn{3}{c}{Maximum eigenvalue} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+$H_0$ & $\hat\lambda$ & stat. & CV 5\% & outcome & stat. & CV 5\% & outcome \\
+\midrule
+$r=0$ & 0.082 & 35.06 & 31.52 & rej. & 22.28 & 21.07 & rej. \\
+$r\le1$ & 0.044 & 12.78 & 17.95 & not rej. & 11.71 & 14.90 & not rej. \\
+$r\le2$ & 0.004 & 1.08 & 8.18 & not rej. & 1.08 & 8.18 & not rej. \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{rrrcccrr}
+\multicolumn{8}{l}{\textit{B. Sensitivity to the order $k$ (VECM with $r=1$ for the diagnostics)}}\\
+\toprule
+ & \multicolumn{2}{c}{Stat. for $r=0$} & \multicolumn{2}{c}{Rank at 5\%} & \multicolumn{3}{c}{p-values of the residual tests} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+$k$ & trace & max eig. & trace & max eig. & PT(12) & ES(4) & LB(12) comp \\
+\midrule
+2 & 38.6 & 26.6 & 1 & 1 & 0.007 & $<$0.001 & 0.022 \\
+3 & 36.2 & 23.8 & 1 & 1 & 0.002 & 0.002 & 0.004 \\
+4 & 36.4 & 20.9 & 1 & 0 & 0.022 & 0.010 & 0.029 \\
+\textbf{5} & 35.1 & 22.3 & 1 & 1 & 0.049 & 0.044 & 0.118 \\
+6 & 33.1 & 20.1 & 1 & 0 & 0.029 & 0.056 & 0.117 \\
+7 & 33.4 & 21.3 & 1 & 1 & 0.033 & 0.007 & 0.101 \\
+8 & 19.6 & 12.6 & 0 & 0 & 0.223 & 0.248 & 0.439 \\
+\bottomrule
+\end{tabular}
+\caption{Johansen procedure on the training set (1947Q1--2013Q3). A: chosen VECM; $\hat\lambda$: estimated eigenvalues; one proceeds from $r=0$ and stops at the first $H_0$ not rejected at 5\%; CV 5\%: asymptotic critical values printed by \texttt{urca}; with those of the course for the unrestricted constant (trace 29.80, 15.49 and 3.84; maximum eigenvalue 21.13, 14.26 and 3.84) the decisions do not change. B: rank chosen by the two tests for different orders $k$ and p-values of the autocorrelation tests on the residuals of the VECM with $r=1$ (PT: adjusted portmanteau; ES: Edgerton--Shukur; LB: Ljung--Box, compensation equation). The chosen order is in bold.}
+\end{table}
+
+compensation is high with respect to the level that the relation associates with prices and productivity. In the VECM it enters lagged, in $\alpha\beta'X_{t-1}$: the coefficients of $\alpha$ say how much each variable reacts to the deviation in the following quarter. Some economic hypotheses correspond to restrictions on the coefficients of $\beta$, which we test with LR tests conditional on $r=1$:
+\begin{itemize}
+\item Homogeneity with respect to prices, that is a CPI coefficient equal to one, is not rejected (LR\,=\,0.40, 1 d.f., p-value 0.527). Imposing it, the relation concerns real compensation, \textit{comp}\,$-$\,\textit{cpi}, and the productivity coefficient becomes 0.37.
+\item The hypothesis of a unit productivity coefficient is rejected at 5\% (LR\,=\,3.96, 1 d.f., p-value 0.047). So is the one on the vector $(1,-1,-1)$, of greater interest for our research question: it corresponds to the stationarity of \textit{comp}\,$-$\,\textit{cpi}\,$-$\,\textit{prod}, that is to a real compensation that in the long run follows productivity one to one (LR\,=\,7.79, 2 d.f., p-value 0.020). The result is consistent with the ADF of Lab.~5.
+\item The null hypothesis of a zero coefficient in $\beta$ is not rejected at 5\% for any variable (p-value 0.053, 0.061 and 0.222). The role of productivity is the most uncertain, because the data reject a coefficient equal to one but not one equal to zero.
+\end{itemize}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{\labdir figure_en/fig1_ect.pdf}
+\caption{Error correction term $\hat\beta'X_t$, centred on the training-set mean, in log points ($100\times\log$). Zero is the training-set mean, not the equilibrium value (see text); higher values: compensation higher with respect to prices and productivity. Solid line: training set; dotted line: test set, with the $\hat\beta$ estimated on the training set. In grey: 2000--2001, 2008--2009 and COVID.}
+\end{figure}
+
+\textbf{Error correction term (Fig.~1).} The autocorrelation of the term is 0.98 at the first lag and still 0.64 at the twentieth. The largest deviations are at the beginning of the sample: the term grows from $-28.9$ in 1947Q2 to 3.7 in 1970Q1, that is nominal compensation increases more than the relation associates with prices and productivity. More than a temporary deviation it looks like a different phase, to which the growth of pension and health contributions paid by firms, included in compensation but not in wages in the strict sense, may have contributed. From 1970 the term oscillates between 2.4 and 10.2, around a mean of 6.2: the zero of the figure, lowered by the first two decades, must not be read as equilibrium. We point out three episodes.
+\begin{itemize}
+\item \textit{2000--2001}: maximum of the training set (10.2 in 2001Q1), at the end of a long expansion, with wide use of stock options, included in pay when they are exercised.
+\item \textit{2008Q4}: the term goes from 5.5 to 9.2, the largest quarterly change, mainly because the CPI falls with the collapse of the oil price while compensation keeps growing.
+\item \textit{2011Q4}: minimum since 1970 (2.4). In the recovery after the recession, from 2009Q2 compensation grows by 2.7 log points (100 times the difference of the logs), prices by 6.1 and productivity by 3.9.
+\end{itemize}
+In the test set, with the $\hat\beta$ of the training set, the term rises from 8.3 (2019Q4) to 14.6 in 2020Q2, when hours worked fall probably above all among lower-paid workers (Lab.~4), and with the inflation of 2021--2022 falls to 8.0 in 2023Q1. These are interpretive keys: verifying a causal link would require further assumptions and information.
+
+\begin{table}[!t]
+\centering\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{Adjustment $\alpha$} & \multicolumn{3}{c}{Short run: $F$ p-value, $\Gamma$ null} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+Equation & estimate & s.e. & $t$ & p LR & comp lags & cpi lags & prod lags \\
+\midrule
+$\Delta$comp & $-0.0084^{*}$ & 0.0049 & $-1.72$ & 0.217 & 0.057 & $<$0.001 & 0.272 \\
+$\Delta$cpi & $0.0136^{***}$ & 0.0035 & 3.88 & 0.005 & $<$0.001 & $<$0.001 & 0.939 \\
+$\Delta$prod & $-0.0014$ & 0.0058 & $-0.23$ & 0.832 & 0.691 & 0.022 & 0.231 \\
+\bottomrule
+\end{tabular}
+\caption{VECM with $k=5$ and $r=1$. Adjustment: coefficient of the lagged error correction term in each equation, with standard error and $t$ statistic ($^{*}$, $^{**}$, $^{***}$: significant at 10, 5 and 1\%); p LR: p-value of the LR test of weak exogeneity ($H_0$: adjustment coefficient of the variable is zero, 1 d.f.). Short run: p-value of the $F$ test with $H_0$: the 4 lags of the variable in the column have zero coefficients in the equation of the row.}
+\end{table}
+
+\textbf{Adjustment.} When compensation is high with respect to prices and productivity, that is the correction term is above its equilibrium value, in the following quarter and holding the short-run dynamics fixed (Table~2):
+\begin{itemize}
+\item price growth increases: $\hat\alpha_{\mathrm{cpi}}=0.0136$ ($t=3.88$). The CPI enters the relation with a negative sign, so its increase reduces the deviation. Only for the CPI does the LR test reject weak exogeneity (p-value 0.005);
+\item compensation growth tends to fall: $\hat\alpha_{\mathrm{comp}}=-0.0084$ has the expected sign, but is not significant at 5\% ($t=-1.72$) and the LR test, which re-estimates $\beta$ under the restriction, does not reject weak exogeneity (p-value 0.217);
+\item for productivity we find no evidence of a reaction: $\hat\alpha_{\mathrm{prod}}=-0.0014$ ($t=-0.23$, LR p-value 0.832).
+\end{itemize}
+The adjustment therefore passes mainly through prices, consistently with the idea that firms apply a mark-up to unit labour cost, \textit{comp}\,$-$\,\textit{prod}; failing to reject for compensation and productivity does not however prove their weak exogeneity. A deviation of 10 points increases quarterly CPI growth by about 0.14 percentage points and, since $\hat\beta'\hat\alpha=-0.0204$, net of the short-run dynamics about 2\% of the deviation is absorbed each quarter: about 34 (8.4 years) are needed to halve it.
+
+\textbf{Short run.} The matrices $\Gamma_j$ describe the reaction to past growth, holding the deviation from equilibrium fixed. The $F$ test rejects at 5\% the null hypothesis of zero coefficients for the lags of compensation in the CPI equation (p-value $<$0.001) and for the lags of the CPI in the compensation ($<$0.001) and productivity (0.022) equations, in line with the Granger tests of Lab.~2 (\textit{comp} $\leftrightarrow$ \textit{cpi} and \textit{cpi} $\to$ \textit{prod}); for the lags of productivity it does not reject in any equation (Table~2). In the short run, therefore, the past of prices helps to forecast compensation and vice versa: it is predictive content, not a causal effect.
+
+\section*{3. Diagnostics}
+
+With $k=5$ the residual autocorrelation is reduced but does not disappear: PT(12) and ES(4) reject the null hypothesis at 5\%, as does the ES test at 8 lags (p-value 0.003; Sec.~1). The multivariate Jarque--Bera test rejects the null hypothesis of normality (1284.3, 6 d.f., p-value $<$0.001), above all because of the fat tails of the CPI equation (kurtosis 13.0, against 3 for the normal), due to a few quarters (1948Q4, 1951Q1, 1951Q2 and 2008Q4). The multivariate ARCH-LM test at 4 lags rejects the null hypothesis of conditional homoskedasticity (245.1, 144 d.f., p-value $<$0.001), as in Lab.~2. The Johansen tests and the LR tests rely on a Gaussian likelihood with independent errors: the critical values and p-values are therefore approximate, also for the rejection of $r=0$ (35.06 against 31.52).
+
+The associated VAR in levels has order $k=5$ and a companion matrix with 15 eigenvalues. Two have modulus equal to 1 within numerical tolerance ($10^{-6}$), as expected with $3-r=2$ common stochastic trends; the largest of the others has modulus 0.981, close to 1, consistent with a half-life of about 34 quarters. Repeated at each forecast origin, the check always gives two unit roots and the others with modulus at most 0.982; the VAR(3) in differences of Lab.~4, re-estimated at the same origins, is always stable (maximum modulus 0.889).
+
+\section*{4. Forecasts}
+
+We use the same 41 origins of Lab.~4 (2013Q3--2023Q3), the same horizons and the same rule: at each origin we re-estimate the parameters with all the data from 1947 (expanding window), keeping $k=5$, the unrestricted constant and $r=1$ fixed. The VECM, rewritten as a VAR in levels, forecasts the log-levels; for the VAR(3) and ARIMA we take the forecasts of Lab.~4. The errors $100\,(x_{T+h}-\hat x_{T+h|T})$ are, approximately, percentage gaps from the observed level.
+
+\begin{table}[!t]
+\centering\small
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{All origins ($n=41$)} & \multicolumn{3}{c}{Excluding COVID} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Horizon & Model & comp & cpi & prod & comp & cpi & prod \\
+\midrule
+$h=1$ & VECM & 1.177 & 0.499 & \textbf{0.894} & 0.760 & 0.430 & \textbf{0.647} \\
+ & VAR & 1.151 & \textbf{0.498} & 0.895 & 0.750 & \textbf{0.423} & 0.652 \\
+ & ARIMA & \textbf{1.149} & 0.512 & 0.934 & \textbf{0.745} & 0.427 & 0.659 \\
+\addlinespace
+$h=4$ & VECM & 2.096 & \textbf{1.577} & \textbf{1.974} & 1.453 & \textbf{1.563} & \textbf{1.616} \\
+ & VAR & \textbf{2.061} & 1.614 & 2.048 & 1.462 & 1.639 & 1.746 \\
+ & ARIMA & 2.079 & 1.834 & 2.015 & \textbf{1.259} & 1.702 & 1.668 \\
+\addlinespace
+$h=8$ & VECM & 3.154 & \textbf{2.626} & \textbf{2.812} & 2.376 & \textbf{2.720} & \textbf{2.544} \\
+ & VAR & \textbf{3.003} & 2.956 & 3.047 & 2.313 & 2.988 & 2.901 \\
+ & ARIMA & 3.172 & 3.612 & 2.831 & \textbf{1.913} & 3.285 & 2.549 \\
+\bottomrule
+\end{tabular}
+\caption{RMSE of the log-level forecasts (errors $\times100$) over the 41 origins of the test set, by horizon $h$ (quarters). VECM: $k=5$, $r=1$; VAR: VAR(3) in differences; ARIMA: univariate benchmarks of Lab.~4. The smaller RMSE for each series and horizon is in bold. Excluding COVID: forecasts whose path includes 2020Q2 or 2020Q3 are excluded (39, 36 and 32 forecasts at $h=1$, 4 and 8).}
+\end{table}
+
+\begin{itemize}
+\item At $h=1$ the ratio between the RMSE of the VECM and that of the VAR goes from 0.999 to 1.022, that with the ARIMA from 0.957 to 1.024: with $|\hat\alpha|$ at most 0.014, a deviation of 10 points shifts the forecast growth for the following quarter by at most 0.14 percentage points.
+\item For the CPI the VECM has the smaller RMSE at 4 and 8 quarters, with an advantage over the VAR larger at $h=8$ (ratio 0.888) than at $h=4$ (0.977): 2.63 against 2.96 of the VAR and 3.61 of the ARIMA, that is a typical error lower by about 0.3 and 1.0 percentage points. This is consistent with $\hat\alpha$, according to which it is the CPI that reacts to the deviation.
+\item For productivity the VECM has the smaller RMSE at 4 and 8 quarters: at $h=8$ the ratio is 0.923 with respect to the VAR and 0.993 with respect to the ARIMA (2.81 against 2.83), which here is a random walk with drift.
+\item For compensation the smaller RMSE at 4 and 8 quarters is that of the VAR; that of the VECM is higher by 2\% and 5\%.
+\end{itemize}
+Without the forecasts that cross COVID the advantage of the VECM on the CPI remains (ratio with the VAR 0.910 at $h=8$), while for compensation the smaller RMSE is that of the ARIMA at all horizons. With 41 forecasts, overlapping errors at $h=8$ and two exceptional episodes, without a formal test we cannot distinguish these differences from sampling variability; the only case with both ratios below 0.9 is the CPI at $h=8$ (0.888 with the VAR, 0.727 with the ARIMA).
+
+\section*{5. Conclusions and limits}
+\begin{itemize}
+\item \textit{Long-run relation.} The Johansen test indicates a cointegrating relation, with $r=1$ chosen at 5\%; the rank however depends on lags and sample, and in Lab.~5 Engle--Granger had not rejected the hypothesis of no cointegration. The signs are the expected ones: at 5\% a unit coefficient for prices is not rejected (0.93, p-value 0.527), while it is for productivity (0.52, p-value 0.047); for neither of the two is the exclusion from the relation rejected (p-value 0.061 and 0.222). Real compensation therefore seems to grow less than productivity, as in Lab.~5; the difference between the CPI and the prices of the goods produced by firms may also contribute.
+\item \textit{Adjustment.} Deviations are corrected mainly by the CPI, with a half-life of about 8.4 years; the reaction of compensation has the expected sign but is not significant at 5\%, for productivity we find no evidence of one.
+\item \textit{What the VAR in differences lacks.} It corresponds to a VECM with $\alpha=0$ (holding the lags of the differences fixed): it describes only growth rates, it does not say whether the levels are tied together in the long run nor who corrects the deviations, which in that model are not reabsorbed.
+\item \textit{Forecasts and complexity.} At 4 and 8 quarters the smaller RMSE is that of the VECM for CPI and productivity and of the VAR for compensation; the only case with both ratios below 0.9 is the CPI at $h=8$ (0.888 with the VAR and 0.727 with the ARIMA). The VECM has 44 parameters in the equations (36 in $\Gamma_j$, 3 constants, 3 in $\alpha$ and 2 free in $\beta$) against the 30 of the VAR(3), plus in both the 6 distinct elements of $\Sigma$: the cost seems to us justified by the interpretation (the link between the levels and who restores it), on the forecasting side only for the CPI at $h=8$.
+\end{itemize}
+\textbf{Limits.} The main limit is that the rank, on which the whole VECM depends, varies with the lags and with the initial sample (Sec.~1). Imposing $r=1$, for $k$ from 4 to 8 the coefficients stay between 0.87 and 0.94 (CPI) and between 0.43 and 0.59 (productivity). Finally the correction term grows for over twenty years before stabilizing: a constant relation from 1947 to 2013 might summarize two different phases.
+
+\textbf{Reproducibility.} The script \texttt{lab6/lab6\_vecm.R} generates figures, tables and the numbers of the text from the dataset and the forecasts of Lab.~4.
